@@ -4,7 +4,6 @@ public class Volume : BaseEntity
 {
     public string PublicId { get; set; } = Guid.NewGuid().ToString();
     public string? Title { get; set; }
-    public int? Number { get; set; }
     public string? ISBN { get; set; }
 
     //public bool OneShot { get; set; }
@@ -28,8 +27,8 @@ public class Volume : BaseEntity
     public bool IsPublishedOnSite { get; set; }
     public VolumeType Type { get; set; }
 
-    public Guid SeriesId { get; set; }
-    public virtual Series? Series { get; set; }
+    public Guid VolumeGroupId { get; set; }
+    public virtual VolumeGroup? VolumeGroup { get; set; }
 
     public virtual ICollection<Author> OverrideAuthors { get; set; } = new List<Author>();
     public virtual ICollection<Ownership> Owners { get; set; } = new List<Ownership>();
@@ -39,18 +38,18 @@ public class Volume : BaseEntity
 
     public string GetFullVolumeName()
     {
-        if (Series!.Status == SeriesStatus.OneShot)
+        if (VolumeGroup!.Series!.Status == SeriesStatus.OneShot)
         {
-            return Series.Title;
+            return VolumeGroup.Series.Title;
         }
         
         var titlePart = string.IsNullOrWhiteSpace(Title)
-             ? (Number.HasValue ? $"Vol. {Number.Value}" : string.Empty)
+             ? (VolumeGroup.Number.HasValue ? $"Vol. {VolumeGroup.Number.Value}" : string.Empty)
              : Title;
              
          return string.IsNullOrWhiteSpace(titlePart)
              ? Series.Title
-             : $"{Series.Title} - {titlePart}";
+              : $"{VolumeGroup.Series.Title} - {titlePart}";
     }
 }
 

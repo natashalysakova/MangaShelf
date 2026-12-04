@@ -67,7 +67,7 @@ public static class PaginationExtention
                 var isVolumeNumber = int.TryParse(searchTerm, out var parsedNumber);
 
                 var matchedPublisherIds = query
-                    .Select(x => new { x.Series!.PublisherId, x.Series.Publisher!.AlternativeNames })
+                    .Select(x => new { x.VolumeGroup!.Series!.PublisherId, x.VolumeGroup.Series.Publisher!.AlternativeNames })
                     .Distinct()
                     .AsEnumerable()
                     .Where(x => x.AlternativeNames.Any(n => n.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)))
@@ -77,12 +77,12 @@ public static class PaginationExtention
                 // Chain WHERE clauses so every token must match at least one searchable field.
                 query = query.Where(x =>
                     EF.Functions.Like(x.Title!, likePattern) ||
-                    EF.Functions.Like(x.Series!.Title, likePattern) ||
-                    EF.Functions.Like(x.Series!.OriginalTitle, likePattern) ||
-                    EF.Functions.Like(x.Series!.Publisher!.Name, likePattern) ||
-                    matchedPublisherIds.Contains(x.Series.PublisherId) ||
-                    x.Series.Authors.Any(a => EF.Functions.Like(a.Name, likePattern)) ||
-                    (isVolumeNumber && x.Number == parsedNumber));
+                    EF.Functions.Like(x.VolumeGroup!.Series!.Title, likePattern) ||
+                    EF.Functions.Like(x.VolumeGroup.Series.OriginalTitle, likePattern) ||
+                    EF.Functions.Like(x.VolumeGroup.Series.Publisher!.Name, likePattern) ||
+                    matchedPublisherIds.Contains(x.VolumeGroup.Series.PublisherId) ||
+                    x.VolumeGroup.Series.Authors.Any(a => EF.Functions.Like(a.Name, likePattern)) ||
+                    (isVolumeNumber && x.VolumeGroup.Number == parsedNumber));
             }
         }
 
@@ -94,7 +94,7 @@ public static class PaginationExtention
         switch (paginationOptions.OrderBy)
         {
             case OrderBy.SeriesTitle:
-                query = orderBy(query, x => x.Series.Title).ThenBy(x => x.Number);
+                query = orderBy(query, x => x.VolumeGroup!.Series!.Title).ThenBy(x => x.VolumeGroup!.Number);
                 break;
             case OrderBy.ReleaseDate:
                 query = orderBy(query, x => x.ReleaseDate);

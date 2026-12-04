@@ -19,7 +19,7 @@ public class Series : BaseEntity
     public virtual Publisher? Publisher { get; set; }
 
     public virtual ICollection<Author> Authors { get; set; } = new List<Author>();
-    public virtual ICollection<Volume> Volumes { get; set; } = new List<Volume>();
+    public virtual ICollection<VolumeGroup> VolumeGroups { get; set; } = new List<VolumeGroup>();
 }
 
 public enum SeriesStatus

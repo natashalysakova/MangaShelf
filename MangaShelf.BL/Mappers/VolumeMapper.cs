@@ -10,12 +10,13 @@ namespace MangaShelf.BL.Mappers;
 [UseStaticMapper(typeof(AuthorMapper))]
 public static partial class VolumeMapper
 {
-    [MapProperty(nameof(Volume.Series.Title), nameof(CardVolumeDto.SeriesName))]
+    [MapPropertyFromSource(nameof(CardVolumeDto.SeriesName), Use = nameof(MapSeriesName))]
     [MapProperty(nameof(Volume.ReleaseDate), nameof(CardVolumeDto.ReleaseDate), Use = nameof(MapDateTimeOffsetToString))]
     public static partial CardVolumeDto ToDto(this Volume volume);
 
 
     private static string? MapDateTimeOffsetToString(DateTimeOffset source) => source.ToLocalTime().ToString("dd.MM.yyyy");
+    private static string? MapSeriesName(Volume volume) => volume.VolumeGroup?.Series?.Title;
     private static DateTime? MapNullableDateTimeOffsetToLocalDateTime(DateTimeOffset? source) => source?.LocalDateTime ?? null;
     private static DateTime? MapDateTimeOffsetToLocalDateTime(DateTimeOffset source) => source.LocalDateTime;
 

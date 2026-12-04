@@ -17,8 +17,9 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
     public async Task<Volume?> FindVolumeFromParsedInfo(Guid seriesId, VolumeInfoRequest volumeInfo)
     {
         var query = _context.Volumes
-            .Include(x => x.Series)
-            .Where(x=> x.SeriesId == seriesId)
+            .Include(x => x.VolumeGroup)
+                .ThenInclude(x => x!.Series)
+            .Where(x => x.VolumeGroup!.SeriesId == seriesId)
             .IgnoreQueryFilters();
 
         if (!string.IsNullOrWhiteSpace(volumeInfo.ISBN))
@@ -42,13 +43,13 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
         if(volumeInfo.VolumeNumber != null)
         {
             return await FindSingleMatchOrDefault(query, x =>
-                x.Series!.Id == seriesId &&
-                x.Number == volumeInfo.VolumeNumber);
+                x.VolumeGroup!.SeriesId == seriesId &&
+                x.VolumeGroup.Number == volumeInfo.VolumeNumber);
         }
 
 
         return await FindSingleMatchOrDefault(query, x =>
-            x.Series!.Id == seriesId &&
+            x.VolumeGroup!.SeriesId == seriesId &&
             x.Title == volumeInfo.Title);
     }
 
@@ -72,11 +73,13 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
     public IQueryable<Volume> GetAllFull()
     {
         var query = _context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s.Publisher)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Publisher)
                     .ThenInclude(p => p.Country)
-            .Include(v => v.Series)
-                .ThenInclude(x => x.Authors);
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Authors);
 
 
         return query;
@@ -85,7 +88,8 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
     public IQueryable<Volume> GetAllWithSeries(IFilterOptions? paginationOptions = default)
     {
         return _context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .Filter(paginationOptions)
             .ApplyPagination(paginationOptions);
     }
@@ -100,7 +104,8 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
     public IQueryable<Volume> GetLatestPreorders(int count)
     {
         return _context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .Where(v => v.IsPreorder && v.IsPublishedOnSite)
             .OrderByDescending(v => v.PreorderStart)
             .Take(count);
@@ -109,7 +114,8 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
     public IQueryable<Volume> GetNewestReleases(int count)
     {
         return _context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .Where(v => !v.IsPreorder && v.IsPublishedOnSite)
             .OrderByDescending(v => v.ReleaseDate)
             .Take(count);

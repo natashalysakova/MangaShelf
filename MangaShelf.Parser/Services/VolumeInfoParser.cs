@@ -33,7 +33,7 @@ public class VolumeInfoParser(
         await HandleImages(volumeInfo, volume);
 
         var result = await domainContextFactory.GetDomainService<IVolumeDomainService>().AddOrUpdate(volume, true, token);
-        logger.LogInformation($"{volume.GetFullVolumeName()} {volume.Number} was {result.State}");
+        logger.LogInformation($"{volume.GetFullVolumeName()} {volume.VolumeGroup?.Number} was {result.State}");
 
         var volumeReference = new ParseVolumeReference
         {
@@ -107,9 +107,12 @@ public class VolumeInfoParser(
         return volume ?? new Volume
         {
             Title = volumeInfo.Title,
-            Series = series,
+            VolumeGroup = new VolumeGroup
+            {
+                Series = series,
+                Number = volumeInfo.VolumeNumber
+            },
             ISBN = volumeInfo.Isbn,
-            Number = volumeInfo.VolumeNumber,
             AgeRestriction = volumeInfo.AgeRestrictions ?? 18,
             IsPublishedOnSite = series.IsPublishedOnSite,
             ReleaseDate = MapReleaseDate(volumeInfo.Release),
@@ -139,7 +142,7 @@ public class VolumeInfoParser(
 
     private void UpdateUrl(ParsedInfo volumeInfo, Volume volume)
     {
-        if (volume.PurchaseUrl != volumeInfo.Url && volumeInfo.Url.Contains(volume.Series.Publisher.Url))
+        if (volume.PurchaseUrl != volumeInfo.Url && volumeInfo.Url.Contains(volume.VolumeGroup!.Series!.Publisher!.Url))
             volume.PurchaseUrl = volumeInfo.Url;
     }
 
@@ -153,14 +156,14 @@ public class VolumeInfoParser(
             return;
         }
             
-        if(volumeInfo.SeriesStatus != volume.Series.Status)
-            volume.Series.Status = volumeInfo.SeriesStatus;
+        if(volumeInfo.SeriesStatus != volume.VolumeGroup!.Series!.Status)
+            volume.VolumeGroup.Series.Status = volumeInfo.SeriesStatus;
     }
 
     private void UpdateTotalVolumes(ParsedInfo volumeInfo, Volume volume)
     {
-        if (volumeInfo.TotalVolumes != null && (volume.Series.TotalVolumes == null || volumeInfo.TotalVolumes > volume.Series.TotalVolumes))
-            volume.Series.TotalVolumes = volumeInfo.TotalVolumes;
+        if (volumeInfo.TotalVolumes != null && (volume.VolumeGroup!.Series!.TotalVolumes == null || volumeInfo.TotalVolumes > volume.VolumeGroup.Series.TotalVolumes))
+            volume.VolumeGroup.Series.TotalVolumes = volumeInfo.TotalVolumes;
     }
 
     private void UpdatePreorderInfo(ParsedInfo volumeInfo, Volume volume)
@@ -207,7 +210,7 @@ public class VolumeInfoParser(
 
         try
         {
-            var imageResult = await imageFlow.DownloadAndProcessImage(volumeInfo.Cover, volume.Series!.PublicId);
+            var imageResult = await imageFlow.DownloadAndProcessImage(volumeInfo.Cover, volume.VolumeGroup!.Series!.PublicId);
             volume.OriginalCoverUrl = imageResult?.OriginalImage;
             volume.CoverImageUrl = imageResult?.CroppedImage ?? volume.OriginalCoverUrl;
             volume.CoverImageUrlSmall = imageResult?.SmallImage;

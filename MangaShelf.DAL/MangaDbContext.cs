@@ -20,6 +20,7 @@ public class MangaDbContext : DbContext
     public DbSet<Country> Countries { get; set; }
     public DbSet<Publisher> Publishers { get; set; }
     public DbSet<Series> Series { get; set; }
+    public DbSet<VolumeGroup> VolumeGroups { get; set; }
     public DbSet<Volume> Volumes { get; set; }
     public DbSet<VolumeSubmission> VolumeSubmissions { get; set; }
     public DbSet<VolumeHistory> VolumeHistory { get; set; }
@@ -83,10 +84,15 @@ public class MangaDbContext : DbContext
 
 
 
+        modelBuilder.Entity<VolumeGroup>()
+            .HasOne(vg => vg.Series)
+            .WithMany(s => s.VolumeGroups)
+            .HasForeignKey(vg => vg.SeriesId);
+
         modelBuilder.Entity<Volume>()
-            .HasOne(v => v.Series)
-            .WithMany(s => s.Volumes)
-            .HasForeignKey(v => v.SeriesId);
+            .HasOne(v => v.VolumeGroup)
+            .WithMany(vg => vg.Variants)
+            .HasForeignKey(v => v.VolumeGroupId);
 
         modelBuilder.Entity<VolumeHistory>()
             .HasOne(vh => vh.Volume)
@@ -96,8 +102,8 @@ public class MangaDbContext : DbContext
         modelBuilder.Entity<VolumeHistory>()
             .HasIndex(vh => new { vh.VolumeId, vh.Timestamp });
 
-        modelBuilder.Entity<Volume>()
-            .HasIndex(v => new { v.SeriesId, v.Number, v.Title }).IsUnique();
+        modelBuilder.Entity<VolumeGroup>()
+            .HasIndex(vg => new { vg.SeriesId, vg.Number });
 
         modelBuilder.Entity<VolumeSubmission>()
             .HasIndex(v => v.Status);
