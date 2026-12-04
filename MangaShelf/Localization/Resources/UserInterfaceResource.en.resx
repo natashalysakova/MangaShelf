@@ -246,6 +246,141 @@
   <data name="MyShelf" xml:space="preserve">
     <value>My manga</value>
   </data>
+  <data name="WhatToRead" xml:space="preserve">
+    <value>What to read</value>
+  </data>
+  <data name="WhatToReadSubtitle" xml:space="preserve">
+    <value>Discover a new series, pick up where you left off, or find the next volume to add.</value>
+  </data>
+  <data name="WhatToReadLoadError" xml:space="preserve">
+    <value>Reading recommendations could not be loaded. Please try again later.</value>
+  </data>
+  <data name="DiscoverSeries" xml:space="preserve">
+    <value>Try a new series</value>
+  </data>
+  <data name="DiscoverSeriesDescription" xml:space="preserve">
+    <value>Random picks from published series you have not started reading.</value>
+  </data>
+  <data name="NoUnstartedSeries" xml:space="preserve">
+    <value>There are no unstarted published series to suggest right now.</value>
+  </data>
+  <data name="StartReadingSeries" xml:space="preserve">
+    <value>Explore this series</value>
+  </data>
+  <data name="NewVolumesInYourSeries" xml:space="preserve">
+    <value>Next volumes in your series</value>
+  </data>
+  <data name="NewVolumesInYourSeriesDescription" xml:space="preserve">
+    <value>The next available volume after your reading progress. The badge shows additional unowned volumes further ahead.</value>
+  </data>
+  <data name="NoNewVolumesInYourSeries" xml:space="preserve">
+    <value>No next volumes are available for the series you have started.</value>
+  </data>
+  <data name="ContinueYourSeries" xml:space="preserve">
+    <value>Missing volumes to continue</value>
+  </data>
+  <data name="ContinueYourSeriesDescription" xml:space="preserve">
+    <value>Available volumes you do not own that come before volumes you have already owned or read.</value>
+  </data>
+  <data name="NoMissingVolumes" xml:space="preserve">
+    <value>You have no missing earlier volumes in your started series.</value>
+  </data>
+  <data name="MoreVolumesAvailable" xml:space="preserve">
+    <value>+{0} more volumes</value>
+  </data>
+  <data name="VolumeNumber" xml:space="preserve">
+    <value>Volume {0}</value>
+  </data>
+  <data name="NextVolumeBadge" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="AvailableToPurchaseBadge" xml:space="preserve">
+    <value>{0} to buy</value>
+  </data>
+  <data name="LibraryStats" xml:space="preserve">
+    <value>Library stats</value>
+  </data>
+  <data name="LibraryStatsSubtitle" xml:space="preserve">
+    <value>A snapshot of your collection and reading progress.</value>
+  </data>
+  <data name="LibraryStatsLoadError" xml:space="preserve">
+    <value>Library statistics could not be loaded. Please try again later.</value>
+  </data>
+  <data name="LibraryStatsEmptyTitle" xml:space="preserve">
+    <value>Your library is waiting to be filled</value>
+  </data>
+  <data name="LibraryStatsEmptyMessage" xml:space="preserve">
+    <value>Add volumes to your library to see your collection and reading statistics here.</value>
+  </data>
+  <data name="VolumesOwned" xml:space="preserve">
+    <value>Volumes owned</value>
+  </data>
+  <data name="TrackedVolumes" xml:space="preserve">
+    <value>Tracked volumes</value>
+  </data>
+  <data name="VolumesCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="NotRead" xml:space="preserve">
+    <value>Not read</value>
+  </data>
+  <data name="LibraryGrowth" xml:space="preserve">
+    <value>Library growth</value>
+  </data>
+  <data name="LibraryGrowthDescription" xml:space="preserve">
+    <value>Cumulative volumes added to your library and volumes completed over time.</value>
+  </data>
+  <data name="LibraryTimelineEmpty" xml:space="preserve">
+    <value>There are no ownership or completed-reading dates to chart yet.</value>
+  </data>
+  <data name="LibraryVolumesSeries" xml:space="preserve">
+    <value>Volumes added</value>
+  </data>
+  <data name="CompletedVolumesSeries" xml:space="preserve">
+    <value>Volumes read</value>
+  </data>
+  <data name="AverageRating" xml:space="preserve">
+    <value>Average rating</value>
+  </data>
+  <data name="OwnershipStatusBreakdown" xml:space="preserve">
+    <value>Collection status</value>
+  </data>
+  <data name="OwnershipStatusDescription" xml:space="preserve">
+    <value>How your volumes are currently tracked.</value>
+  </data>
+  <data name="ReadingStatusBreakdown" xml:space="preserve">
+    <value>Reading status</value>
+  </data>
+  <data name="ReadingStatusDescription" xml:space="preserve">
+    <value>Your latest reading status for each volume.</value>
+  </data>
+  <data name="ReadingHighlights" xml:space="preserve">
+    <value>Reading highlights</value>
+  </data>
+  <data name="CompletedVolumes" xml:space="preserve">
+    <value>Volumes marked completed</value>
+  </data>
+  <data name="CurrentlyReading" xml:space="preserve">
+    <value>Currently reading</value>
+  </data>
+  <data name="OwnershipGone" xml:space="preserve">
+    <value>Gone</value>
+  </data>
+  <data name="ReadingPlanToRead" xml:space="preserve">
+    <value>Plan to read</value>
+  </data>
+  <data name="ReadingInProgress" xml:space="preserve">
+    <value>Reading</value>
+  </data>
+  <data name="ReadingCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="ReadingOnHold" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="ReadingDropped" xml:space="preserve">
+    <value>Dropped</value>
+  </data>
   <data name="Login" xml:space="preserve">
     <value>Login</value>
   </data>

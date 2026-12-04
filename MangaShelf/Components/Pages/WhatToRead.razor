@@ -1,0 +1,337 @@
+@page "/what-to-read"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using MangaShelf.BL.Contracts
+@using MangaShelf.BL.Dto
+@using MangaShelf.Components
+@using MangaShelf.Components.Elements
+@using MangaShelf.Components.Pages.VolumePage.Elements
+@using MangaShelf.Common.Interfaces
+@using MangaShelf.Localization.Interfaces
+@attribute [Authorize]
+@inherits UserContextComponent
+
+@inject ISeriesService SeriesService
+@inject IVolumeService VolumeService
+@inject IUiLocalizationService Localizer
+@inject ILogger<WhatToRead> Logger
+@inject IDialogService DialogService
+
+<PageTitle>@Localizer["WhatToRead"]</PageTitle>
+
+<MudStack Spacing="4" Class="what-to-read-page">
+    <div>
+        <MudText Typo="Typo.h4" GutterBottom="true">@Localizer["WhatToRead"]</MudText>
+        <MudText Typo="Typo.body1" Color="Color.Secondary">@Localizer["WhatToReadSubtitle"]</MudText>
+    </div>
+
+    @if (isLoading)
+    {
+        <MudStack AlignItems="AlignItems.Center" Class="mt-8">
+            <MudProgressCircular Indeterminate="true" Size="Size.Large" />
+        </MudStack>
+    }
+    else if (loadFailed)
+    {
+        <MudAlert Severity="Severity.Error">@Localizer["WhatToReadLoadError"]</MudAlert>
+    }
+    else
+    {
+        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
+            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["DiscoverSeries"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["DiscoverSeriesDescription"]</MudText>
+            @if (unstartedSeries.Count == 0)
+            {
+                <MudText Color="Color.Secondary">@Localizer["NoUnstartedSeries"]</MudText>
+            }
+            else
+            {
+                <MudGrid Spacing="2">
+                    @foreach (var series in unstartedSeries)
+                    {
+                        <MudItem @key="series.Id" xs="6" sm="4" md="3" lg="2">
+                            <MudStack Spacing="1">
+                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(series)"
+                                                         OnCardClick="OpenVolumeModal"
+                                                         BadgeColor="Color.Primary"
+                                                         ShowTitle="false"
+                                                         ShowReadingStatus="false"
+                                                         ShowOwinershipStatus="false" />
+                            </MudStack>
+                        </MudItem>
+                    }
+                </MudGrid>
+            }
+        </MudPaper>
+
+        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
+            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["NewVolumesInYourSeries"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["NewVolumesInYourSeriesDescription"]</MudText>
+            @if (nextVolumes.Count == 0)
+            {
+                <MudText Color="Color.Secondary">@Localizer["NoNewVolumesInYourSeries"]</MudText>
+            }
+            else
+            {
+                <MudGrid Spacing="2">
+                    @foreach (var recommendation in nextVolumes)
+                    {
+                        <MudItem @key="recommendation.Volume.Id" xs="6" sm="4" md="3" lg="2">
+                            <MudStack Spacing="1">
+                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(recommendation)"
+                                                         OnCardClick="OpenVolumeModal"
+                                                         BadgeText="@GetBadgeLabel(recommendation.MoreVolumes)"
+                                                         BadgeColor="Color.Info"
+                                                         ShowReadingStatus="false"
+                                                         ShowOwinershipStatus="false" />
+                            </MudStack>
+                        </MudItem>
+                    }
+                </MudGrid>
+            }
+        </MudPaper>
+
+        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
+            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["ContinueYourSeries"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["ContinueYourSeriesDescription"]</MudText>
+            @if (missingVolumes.Count == 0)
+            {
+                <MudText Color="Color.Secondary">@Localizer["NoMissingVolumes"]</MudText>
+            }
+            else
+            {
+                <MudGrid Spacing="2">
+                    @foreach (var recommendation in missingVolumes)
+                    {
+                        <MudItem @key="recommendation.Volume.Id" xs="6" sm="4" md="3" lg="2">
+                            <MudStack Spacing="1">
+                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(recommendation)"
+                                                         OnCardClick="OpenVolumeModal"
+                                                         BadgeText="@GetBadgeLabel(recommendation.AvailableToPurchaseCount)"
+                                                         BadgeColor="Color.Warning"
+                                                         ShowReadingStatus="false"
+                                                         ShowOwinershipStatus="false" />
+                            </MudStack>
+                        </MudItem>
+                    }
+                </MudGrid>
+            }
+        </MudPaper>
+    }
+</MudStack>
+
+<style>
+    .what-to-read-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 8px 0 24px;
+    }
+
+    .recommendation-section {
+        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-divider));
+        border-radius: 16px;
+        background: color-mix(in srgb, var(--mud-palette-surface) 96%, var(--mud-palette-primary) 4%);
+    }
+
+    .recommendation-card {
+        height: 100%;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--mud-palette-surface) 92%, var(--mud-palette-primary) 8%);
+    }
+
+    .recommendation-link {
+        display: block;
+        color: inherit;
+    }
+
+    .recommendation-cover {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 8px;
+    }
+
+    .recommendation-cover-placeholder {
+        background: color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-surface));
+    }
+</style>
+
+    @code {
+    private const int DiscoveryCount = 6;
+
+    private List<SeriesRecommendation> unstartedSeries = [];
+    private List<VolumeRecommendation> nextVolumes = [];
+    private List<VolumeRecommendation> missingVolumes = [];
+    private bool isLoading = true;
+    private bool loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var userId = await GetUserId();
+            var progressTask = VolumeService.GetUserVolumeProgress(userId);
+            var seriesTask = SeriesService.GetAllWithVolumesAsync();
+            await Task.WhenAll(progressTask, seriesTask);
+
+            var progressByVolume = (await progressTask).ToDictionary(progress => progress.VolumeId);
+            var series = (await seriesTask)
+                .Where(item => item.IsPublishedOnSite)
+                .Select(item => new SeriesRecommendation(
+                    item.Id,
+                    item.Title,
+                    item.Volumes
+                        .Where(volume => volume.IsPublishedOnSite)
+                        .OrderBy(volume => volume.Number <= 0)
+                        .ThenBy(volume => volume.Number)
+                        .ThenBy(volume => volume.Title)
+                        .ToList()))
+                .Where(item => item.Volumes.Count > 0)
+                .ToList();
+
+            var startedSeriesIds = progressByVolume.Values
+                .Where(progress => progress.HasStartedReading)
+                .Select(progress => progress.SeriesId)
+                .ToHashSet();
+
+            unstartedSeries = series
+                .Where(item => !startedSeriesIds.Contains(item.Id))
+                .Select(item => new SeriesRecommendation(
+                    item.Id,
+                    item.Title,
+                    item.Volumes
+                        .Where(volume => volume.Number == 1
+                            && progressByVolume.TryGetValue(volume.Id, out var progress)
+                            && progress.IsOwned)
+                        .Take(1)
+                        .ToList()))
+                .Where(item => item.Volumes.Count > 0)
+                .OrderBy(_ => Random.Shared.Next())
+                .Take(DiscoveryCount)
+                .ToList();
+
+            BuildVolumeRecommendations(series, progressByVolume);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load reading recommendations for the current user.");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void BuildVolumeRecommendations(
+        IEnumerable<SeriesRecommendation> series,
+        IReadOnlyDictionary<Guid, UserVolumeProgressDto> progressByVolume)
+    {
+        foreach (var item in series)
+        {
+            var indexedVolumes = item.Volumes
+                .Select((volume, index) => new
+                {
+                    Volume = volume,
+                    Index = index,
+                    Progress = progressByVolume.GetValueOrDefault(volume.Id)
+                })
+                .ToList();
+
+            var readIndexes = indexedVolumes
+                .Where(entry => entry.Progress?.HasStartedReading == true)
+                .Select(entry => entry.Index)
+                .ToList();
+
+            if (readIndexes.Count == 0)
+            {
+                continue;
+            }
+
+            var eligibleNextVolumes = indexedVolumes
+                .Where(entry => entry.Volume.Number > 1
+                    && entry.Progress is { IsOwned: true, HasStartedReading: false }
+                    && indexedVolumes.Any(previous => previous.Volume.Number == entry.Volume.Number - 1
+                        && previous.Progress?.IsCompleted == true))
+                .ToList();
+
+            for (var index = 0; index < eligibleNextVolumes.Count; index++)
+            {
+                var recommendation = eligibleNextVolumes[index];
+                var moreVolumes = indexedVolumes.Count(entry => entry.Index > recommendation.Index
+                    && entry.Progress is { IsOwned: true, HasStartedReading: false });
+                nextVolumes.Add(new VolumeRecommendation(item.Title, recommendation.Volume, moreVolumes));
+            }
+
+            var furthestProgressIndex = indexedVolumes
+                .Where(entry => entry.Progress is { IsOwned: true } or { HasStartedReading: true })
+                .Select(entry => entry.Index)
+                .DefaultIfEmpty(-1)
+                .Max();
+
+            var missingForSeries = new List<CardVolumeDto>();
+            for (var index = 0; index < furthestProgressIndex; index++)
+            {
+                var entry = indexedVolumes[index];
+                var hasPriorProgress = indexedVolumes
+                    .Take(index)
+                    .Any(previous => previous.Progress is { IsOwned: true } or { HasStartedReading: true });
+
+                if (entry.Progress?.IsOwned != true && entry.Progress?.IsGone != true && hasPriorProgress)
+                {
+                    missingForSeries.Add(entry.Volume);
+                }
+            }
+
+            var availableToPurchaseCount = missingForSeries
+                .Count(volume => !string.IsNullOrWhiteSpace(volume.PurchaseUrl));
+            missingVolumes.AddRange(missingForSeries.Select(volume => new VolumeRecommendation(
+                item.Title,
+                volume,
+                AvailableToPurchaseCount: availableToPurchaseCount)));
+        }
+    }
+
+    private string? GetBadgeLabel(int count)
+    {
+        if(count <= 0)
+        {
+            return null;
+        }
+        return string.Format(System.Globalization.CultureInfo.CurrentCulture, "+{0}", count);
+    }
+
+    private static UserVolumeCard ToUserVolumeCard(VolumeRecommendation recommendation) => new()
+    {
+        PublicId = recommendation.Volume.PublicId,
+        Number = recommendation.Volume.Number > 0 ? recommendation.Volume.Number : null,
+        SeriesTitle = recommendation.SeriesTitle,
+        VolumeTitle = recommendation.Volume.Title,
+        VolumeId = recommendation.Volume.Id,
+        CoverImageUrlSmall = recommendation.Volume.CoverImageUrlSmall,
+        CurrentOwnershipStatus = VolumeStatus.None,
+        CurrentReadingStatus = ReadingStatus.None
+    };
+
+    private static UserVolumeCard ToUserVolumeCard(SeriesRecommendation series) =>
+        ToUserVolumeCard(new VolumeRecommendation(series.Title, series.Volumes[0]));
+
+    private async Task OpenVolumeModal(string publicId)
+    {
+        var parameters = new DialogParameters<VolumeQuickViewModal>
+        {
+            { modal => modal.PublicId, publicId }
+        };
+
+        var dialog = await DialogService.ShowAsync<VolumeQuickViewModal>(string.Empty, parameters);
+        await dialog.Result;
+    }
+
+    private sealed record SeriesRecommendation(Guid Id, string Title, List<CardVolumeDto> Volumes);
+    private sealed record VolumeRecommendation(
+        string SeriesTitle,
+        CardVolumeDto Volume,
+        int MoreVolumes = 0,
+        int AvailableToPurchaseCount = 0);
+}

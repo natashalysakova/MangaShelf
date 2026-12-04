@@ -246,6 +246,141 @@
   <data name="MyShelf" xml:space="preserve">
     <value>Моя манга</value>
   </data>
+  <data name="WhatToRead" xml:space="preserve">
+    <value>Що почитати</value>
+  </data>
+  <data name="WhatToReadSubtitle" xml:space="preserve">
+    <value>Відкрийте нову серію, продовжте читання або знайдіть наступний том для колекції.</value>
+  </data>
+  <data name="WhatToReadLoadError" xml:space="preserve">
+    <value>Не вдалося завантажити рекомендації. Спробуйте пізніше.</value>
+  </data>
+  <data name="DiscoverSeries" xml:space="preserve">
+    <value>Спробуйте нову серію</value>
+  </data>
+  <data name="DiscoverSeriesDescription" xml:space="preserve">
+    <value>Випадкові опубліковані серії, читання яких ви ще не починали.</value>
+  </data>
+  <data name="NoUnstartedSeries" xml:space="preserve">
+    <value>Наразі немає опублікованих серій для рекомендації.</value>
+  </data>
+  <data name="StartReadingSeries" xml:space="preserve">
+    <value>Переглянути серію</value>
+  </data>
+  <data name="NewVolumesInYourSeries" xml:space="preserve">
+    <value>Наступні томи ваших серій</value>
+  </data>
+  <data name="NewVolumesInYourSeriesDescription" xml:space="preserve">
+    <value>Наступний доступний том після вашого прогресу читання. Позначка показує, скільки наступних томів у вас є, але ви їх ще не прочитали.</value>
+  </data>
+  <data name="NoNewVolumesInYourSeries" xml:space="preserve">
+    <value>Для серій, читання яких ви почали, немає наступних доступних томів.</value>
+  </data>
+  <data name="ContinueYourSeries" xml:space="preserve">
+    <value>Відсутні томи для продовження</value>
+  </data>
+  <data name="ContinueYourSeriesDescription" xml:space="preserve">
+    <value>Томи, яких у вас немає, але які можна купити, щоб продовжити читання.</value>
+  </data>
+  <data name="NoMissingVolumes" xml:space="preserve">
+    <value>У розпочатих серіях немає відсутніх попередніх томів.</value>
+  </data>
+  <data name="MoreVolumesAvailable" xml:space="preserve">
+    <value>ще {0} томів</value>
+  </data>
+  <data name="VolumeNumber" xml:space="preserve">
+    <value>Том {0}</value>
+  </data>
+  <data name="NextVolumeBadge" xml:space="preserve">
+    <value>Наступний</value>
+  </data>
+  <data name="AvailableToPurchaseBadge" xml:space="preserve">
+    <value>До придбання: {0}</value>
+  </data>
+  <data name="LibraryStats" xml:space="preserve">
+    <value>Статистика бібліотеки</value>
+  </data>
+  <data name="LibraryStatsSubtitle" xml:space="preserve">
+    <value>Огляд вашої колекції та прогресу читання.</value>
+  </data>
+  <data name="LibraryStatsLoadError" xml:space="preserve">
+    <value>Не вдалося завантажити статистику бібліотеки. Спробуйте пізніше.</value>
+  </data>
+  <data name="LibraryStatsEmptyTitle" xml:space="preserve">
+    <value>Ваша бібліотека чекає на поповнення</value>
+  </data>
+  <data name="LibraryStatsEmptyMessage" xml:space="preserve">
+    <value>Додавайте томи до бібліотеки, щоб переглядати тут статистику колекції та читання.</value>
+  </data>
+  <data name="VolumesOwned" xml:space="preserve">
+    <value>Томів у власності</value>
+  </data>
+  <data name="TrackedVolumes" xml:space="preserve">
+    <value>Томів у списках</value>
+  </data>
+  <data name="VolumesCompleted" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="NotRead" xml:space="preserve">
+    <value>Не прочитано</value>
+  </data>
+  <data name="LibraryGrowth" xml:space="preserve">
+    <value>Зростання бібліотеки</value>
+  </data>
+  <data name="LibraryGrowthDescription" xml:space="preserve">
+    <value>Накопичувальна кількість томів, доданих до бібліотеки та прочитаних з часом.</value>
+  </data>
+  <data name="LibraryTimelineEmpty" xml:space="preserve">
+    <value>Поки немає дат додавання томів або завершення читання для графіка.</value>
+  </data>
+  <data name="LibraryVolumesSeries" xml:space="preserve">
+    <value>Додано до бібліотеки</value>
+  </data>
+  <data name="CompletedVolumesSeries" xml:space="preserve">
+    <value>Прочитано</value>
+  </data>
+  <data name="AverageRating" xml:space="preserve">
+    <value>Середня оцінка</value>
+  </data>
+  <data name="OwnershipStatusBreakdown" xml:space="preserve">
+    <value>Статус колекції</value>
+  </data>
+  <data name="OwnershipStatusDescription" xml:space="preserve">
+    <value>Поточний стан томів у ваших списках.</value>
+  </data>
+  <data name="ReadingStatusBreakdown" xml:space="preserve">
+    <value>Статус читання</value>
+  </data>
+  <data name="ReadingStatusDescription" xml:space="preserve">
+    <value>Ваш останній статус читання для кожного тому.</value>
+  </data>
+  <data name="ReadingHighlights" xml:space="preserve">
+    <value>Підсумки читання</value>
+  </data>
+  <data name="CompletedVolumes" xml:space="preserve">
+    <value>Томів позначено прочитаними</value>
+  </data>
+  <data name="CurrentlyReading" xml:space="preserve">
+    <value>Читаю зараз</value>
+  </data>
+  <data name="OwnershipGone" xml:space="preserve">
+    <value>Відсутній</value>
+  </data>
+  <data name="ReadingPlanToRead" xml:space="preserve">
+    <value>Планую прочитати</value>
+  </data>
+  <data name="ReadingInProgress" xml:space="preserve">
+    <value>Читаю</value>
+  </data>
+  <data name="ReadingCompleted" xml:space="preserve">
+    <value>Прочитано</value>
+  </data>
+  <data name="ReadingOnHold" xml:space="preserve">
+    <value>Відкладено</value>
+  </data>
+  <data name="ReadingDropped" xml:space="preserve">
+    <value>Кинуто</value>
+  </data>
   <data name="Login" xml:space="preserve">
     <value>Логін</value>
   </data>

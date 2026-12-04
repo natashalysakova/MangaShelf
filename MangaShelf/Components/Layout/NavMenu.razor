@@ -31,6 +31,12 @@
                        Class="@GetNavClass("/my-shelf")">
                 @Localizer["MyShelf"]
             </MudButton>
+            <MudButton Href="/what-to-read"
+                       StartIcon="@Icons.Material.Outlined.AutoStories"
+                       Variant="Variant.Text"
+                       Class="@GetNavClass("/what-to-read")">
+                @Localizer["WhatToRead"]
+            </MudButton>
             <MudButton Href="/wishlist"
                        StartIcon="@Icons.Material.Outlined.BookmarkBorder"
                        Variant="Variant.Text"
@@ -63,6 +69,7 @@
         <MudMenuItem Href="/catalog" Icon="@Icons.Material.Outlined.ViewList" Class="@GetDropdownItemClass("/catalog")">@Localizer["Catalog"]</MudMenuItem>
         <AuthorizeView Roles="User">
             <MudMenuItem Href="/my-shelf" Icon="@Icons.Material.Outlined.Home" Class="@GetDropdownItemClass("/my-shelf")">@Localizer["MyShelf"]</MudMenuItem>
+            <MudMenuItem Href="/what-to-read" Icon="@Icons.Material.Outlined.AutoStories" Class="@GetDropdownItemClass("/what-to-read")">@Localizer["WhatToRead"]</MudMenuItem>
             <MudMenuItem Href="/wishlist" Icon="@Icons.Material.Outlined.BookmarkBorder" Class="@GetDropdownItemClass("/wishlist")">@Localizer["NavigationWishlist"]</MudMenuItem>
             <MudMenuItem Href="/preorders" Icon="@Icons.Material.Outlined.ViewList" Class="@GetDropdownItemClass("/preorders")">@Localizer["Preorders"]</MudMenuItem>
             <MudMenuItem Href="@AddVolumeRoute" Icon="@Icons.Material.Outlined.Add" Class="@GetDropdownItemClass(AddVolumeRoute)">@Localizer["AddVolume"]</MudMenuItem>
@@ -114,6 +121,7 @@
                          AnchorOrigin="Origin.BottomRight"
                          TransformOrigin="Origin.TopRight">
                     <MudMenuItem Href="@AccountManageRoute" Icon="@Icons.Material.Outlined.AccountCircle" Class="@GetDropdownItemClass(AccountManageRoute, exactMatch: true)">@Localizer["MyAccount"]</MudMenuItem>
+                    <MudMenuItem Href="@LibraryStatsRoute" Icon="@Icons.Material.Outlined.BarChart" Class="@GetDropdownItemClass(LibraryStatsRoute)">@Localizer["LibraryStats"]</MudMenuItem>
                     <MudMenuItem Href="@AccountChangePasswordRoute" Icon="@Icons.Material.Outlined.Settings" Class="@GetDropdownItemClass(AccountChangePasswordRoute)">@Localizer["AccountSettings"]</MudMenuItem>
                     <MudDivider />
                     <form method="post" action="/Auth/Logout" class="manga-menu-logout">
@@ -143,6 +151,7 @@
     private const string AdminUpdatesRoute = "/admin/updates";
     private const string AdminSettingsRoute = "/admin/settings";
     private const string AccountManageRoute = "/Account/Manage";
+    private const string LibraryStatsRoute = "/library-stats";
     private const string AccountChangePasswordRoute = "/Account/Manage/ChangePassword";
 
     private string loginUrl = "/login";

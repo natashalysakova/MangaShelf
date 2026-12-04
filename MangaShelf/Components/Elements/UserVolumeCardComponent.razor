@@ -28,48 +28,61 @@
             }
         </div>
 
-        <MudStack Class="pa-4" Spacing="1">
-            @if(!VolumeCard.Number.HasValue && !string.IsNullOrWhiteSpace(VolumeCard.VolumeTitle) && VolumeCard.SeriesTitle != VolumeCard.VolumeTitle)
-            {
-                <MudChip T="string" Variant="Variant.Filled" Color="@GetOwnershipColor()" Size="Size.Small"
-                         Class="w-fit-content">
-                    @VolumeCard.VolumeTitle
-                </MudChip>
-            }
-
-            @if (VolumeCard.Number.HasValue)
-            {
-                <MudChip T="string" Variant="Variant.Filled" Color="@GetOwnershipColor()" Size="Size.Small"
-                         Class="w-fit-content">
-                    <MudIcon Icon="@Icons.Material.Filled.Tag" Size="Size.Small" Class="mr-1" />
-                    Vol. @(VolumeCard.Number.Value)
-                </MudChip>
-            }
-
-            @if( ShowOwinershipStatus || ShowReadingStatus)
-            {               
-                <MudDivider Class="my-1" />
-
-                <div class="status-chips">
-                    @if(ShowOwinershipStatus)
+        @if (ShowTitle)
+        {
+            
+            <MudStack Class="pa-4" Spacing="1">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    @if (!VolumeCard.Number.HasValue && !string.IsNullOrWhiteSpace(VolumeCard.VolumeTitle) && VolumeCard.SeriesTitle != VolumeCard.VolumeTitle)
                     {
-                        <MudChip T="string" Variant="Variant.Outlined" Color="@GetOwnershipColor()" Class="status-chip">
-                            <MudIcon Icon="@GetOwnershipIcon()" Size="Size.Small" Class="mr-1" />
-                            @GetOwnershipText()
+                        <MudChip T="string" Variant="Variant.Filled" Color="@GetOwnershipColor()" Size="Size.Small"
+                                 Class="w-fit-content">
+                            @VolumeCard.VolumeTitle
                         </MudChip>
                     }
-                    @if (ShowReadingStatus)
-                    {          
-                        <div @onclick:stopPropagation="true">
-                            <MudChip T="string" Variant="Variant.Outlined" Color="@GetReadingColor()" Class="status-chip reading-status-chip" OnClick="OnReadingStatusClicked">
-                                <MudIcon Icon="@GetReadingIcon()" Size="Size.Small" Class="mr-1" />
-                                @GetReadingText()
-                            </MudChip>
-                        </div>
+
+                    @if (VolumeCard.Number.HasValue)
+                    {
+                        <MudChip T="string" Variant="Variant.Filled" Color="@GetOwnershipColor()" Size="Size.Small"
+                                 Class="w-fit-content">
+                            <MudIcon Icon="@Icons.Material.Filled.Tag" Size="Size.Small" Class="mr-1" />
+                            Vol. @(VolumeCard.Number.Value)
+                        </MudChip>
                     }
-                </div>
-            }
-        </MudStack>
+
+                    @if (!string.IsNullOrWhiteSpace(BadgeText))
+                    {
+                        <MudChip T="string" Class="recommendation-badge" Variant="Variant.Filled" Color="BadgeColor" Size="Size.Small">
+                            @BadgeText
+                        </MudChip>
+                    }
+                </MudStack>
+
+                @if( ShowOwinershipStatus || ShowReadingStatus)
+                {               
+                    <MudDivider Class="my-1" />
+
+                    <div class="status-chips">
+                        @if(ShowOwinershipStatus)
+                        {
+                            <MudChip T="string" Variant="Variant.Outlined" Color="@GetOwnershipColor()" Class="status-chip">
+                                <MudIcon Icon="@GetOwnershipIcon()" Size="Size.Small" Class="mr-1" />
+                                @GetOwnershipText()
+                            </MudChip>
+                        }
+                        @if (ShowReadingStatus)
+                        {          
+                            <div @onclick:stopPropagation="true">
+                                <MudChip T="string" Variant="Variant.Outlined" Color="@GetReadingColor()" Class="status-chip reading-status-chip" OnClick="OnReadingStatusClicked">
+                                    <MudIcon Icon="@GetReadingIcon()" Size="Size.Small" Class="mr-1" />
+                                    @GetReadingText()
+                                </MudChip>
+                            </div>
+                        }
+                    </div>
+                }
+            </MudStack>
+        }
     </MudPaper>
 </div>
 
@@ -121,10 +134,15 @@
         box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.9);
     }
 
+    .recommendation-badge {
+        font-weight: 600;
+        box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.9);
+    }
+
     .cover-image {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: cover !important;
         object-position: top center;
     }
 
@@ -173,6 +191,15 @@
 
     [Parameter]
     public bool ShowOwinershipStatus { get; set; } = true;
+
+    [Parameter]
+    public bool ShowTitle { get; set; } = true;
+
+    [Parameter]
+    public string? BadgeText { get; set; }
+
+    [Parameter]
+    public Color BadgeColor { get; set; } = Color.Primary;
 
 
     [Parameter]
