@@ -661,6 +661,50 @@ public class VolumeService(
             .Select(o => o.ToUserVolumeCard(readings));
     }
 
+    public async Task<IEnumerable<UserVolumeProgressDto>> GetUserVolumeProgress(string userIdentityId, CancellationToken token = default)
+    {
+        using var context = dbContextFactory.CreateDbContext();
+        var userId = await context.Users
+            .AsNoTracking()
+            .Where(user => user.IdentityUserId == userIdentityId)
+            .Select(user => (Guid?)user.Id)
+            .FirstOrDefaultAsync(token);
+
+        if (userId is null)
+        {
+            throw new InvalidOperationException("User not found");
+        }
+
+        return await context.Volumes
+            .AsNoTracking()
+            .Where(volume => volume.Owners.Any(ownership => ownership.UserId == userId.Value)
+                || volume.Readers.Any(reading => reading.UserId == userId.Value))
+            .Select(volume => new UserVolumeProgressDto
+            {
+                SeriesId = volume.SeriesId,
+                VolumeId = volume.Id,
+                Number = volume.Number,
+                IsOwned = volume.Owners
+                    .Where(ownership => ownership.UserId == userId.Value)
+                    .OrderByDescending(ownership => ownership.Date)
+                    .Select(ownership => (VolumeStatus?)ownership.Status)
+                    .FirstOrDefault() == VolumeStatus.Own,
+                IsGone = volume.Owners
+                    .Where(ownership => ownership.UserId == userId.Value)
+                    .OrderByDescending(ownership => ownership.Date)
+                    .Select(ownership => (VolumeStatus?)ownership.Status)
+                    .FirstOrDefault() == VolumeStatus.Gone,
+                HasStartedReading = volume.Readers.Any(reading => reading.UserId == userId.Value
+                    && reading.Status != ReadingStatus.PlanToRead),
+                IsCompleted = volume.Readers
+                    .Where(reading => reading.UserId == userId.Value)
+                    .OrderByDescending(reading => reading.StartedAt)
+                    .Select(reading => (ReadingStatus?)reading.Status)
+                    .FirstOrDefault() == ReadingStatus.Completed
+            })
+            .ToListAsync(token);
+    }
+
     public async Task<IEnumerable<CardVolumeDto>> GetWishlistedVolumes(string userIdentityId, CancellationToken token = default)
     {
         using var context = dbContextFactory.CreateDbContext();
@@ -680,6 +724,43 @@ public class VolumeService(
             .ToListAsync(token);
 
         return volumes.Select(v => v.ToDto());
+    }
+
+    public async Task<LibraryTimelineDto> GetUserLibraryTimeline(string userIdentityId, CancellationToken token = default)
+    {
+        using var context = dbContextFactory.CreateDbContext();
+        var userId = await context.Users
+            .AsNoTracking()
+            .Where(user => user.IdentityUserId == userIdentityId)
+            .Select(user => (Guid?)user.Id)
+            .FirstOrDefaultAsync(token);
+
+        if (userId is null)
+        {
+            throw new InvalidOperationException("User not found");
+        }
+
+        var ownedVolumeDates = await context.Ownerships
+            .AsNoTracking()
+            .Where(ownership => ownership.UserId == userId.Value && ownership.Status == VolumeStatus.Own)
+            .GroupBy(ownership => ownership.VolumeId)
+            .Select(group => group.Min(ownership => ownership.Date))
+            .ToListAsync(token);
+
+        var completedVolumeDates = await context.Readings
+            .AsNoTracking()
+            .Where(reading => reading.UserId == userId.Value
+                && reading.Status == ReadingStatus.Completed
+                && reading.FinishedAt.HasValue)
+            .GroupBy(reading => reading.VolumeId)
+            .Select(group => group.Min(reading => reading.FinishedAt!.Value))
+            .ToListAsync(token);
+
+        return new LibraryTimelineDto
+        {
+            OwnedVolumeDates = ownedVolumeDates,
+            CompletedVolumeDates = completedVolumeDates
+        };
     }
 
     private static bool MatchesShelfFilter(

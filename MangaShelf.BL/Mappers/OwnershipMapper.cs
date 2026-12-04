@@ -33,7 +33,8 @@ public static partial class OwnershipMapper
         }
 
         var volumeDetails = volume.Volume;
-        var reading = readings.OrderByDescending(r => r.StartedAt).FirstOrDefault(r => r.VolumeId == volume.VolumeId);
+        var volumeReadings = readings.Where(r => r.VolumeId == volume.VolumeId).ToList();
+        var reading = volumeReadings.OrderByDescending(r => r.StartedAt).FirstOrDefault();
         var isLiked = volumeDetails.Likes.Any(l => l.UserId == volume.UserId);
         return new UserVolumeCard()
         {
@@ -46,7 +47,8 @@ public static partial class OwnershipMapper
             VolumeTitle = volumeDetails.Title,
             CoverImageUrlSmall = volumeDetails.CoverImageUrlSmall,
             CurrentReadingStatus = reading?.Status ?? ReadingStatus.None,
-            UserRating = readings.Where(r => r.Rating.HasValue && r.VolumeId == volume.VolumeId).Average(r => r.Rating),
+            UserRating = volumeReadings.Where(r => r.Rating.HasValue).Average(r => r.Rating),
+            HasReadingHistory = volumeReadings.Count > 0,
             IsLiked = isLiked
         };
     }

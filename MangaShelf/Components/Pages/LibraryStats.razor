@@ -1,0 +1,323 @@
+@page "/library-stats"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using MangaShelf.BL.Contracts
+@using MangaShelf.BL.Services
+@using MangaShelf.BL.Dto
+@using MangaShelf.Components
+@using MangaShelf.Common.Interfaces
+@using MangaShelf.Localization.Interfaces
+@attribute [Authorize]
+@inherits UserContextComponent
+
+@inject IVolumeService VolumeService
+@inject IUiLocalizationService Localizer
+@inject ILogger<LibraryStats> Logger
+
+<PageTitle>@Localizer["LibraryStats"]</PageTitle>
+
+<MudStack Spacing="4" Class="library-stats-page">
+    <div>
+        <MudText Typo="Typo.h4" GutterBottom="true">@Localizer["LibraryStats"]</MudText>
+        <MudText Typo="Typo.body1" Color="Color.Secondary">@Localizer["LibraryStatsSubtitle"]</MudText>
+    </div>
+
+    @if (isLoading)
+    {
+        <MudStack AlignItems="AlignItems.Center" Class="mt-8">
+            <MudProgressCircular Indeterminate="true" Size="Size.Large" />
+        </MudStack>
+    }
+    else if (loadFailed)
+    {
+        <MudAlert Severity="Severity.Error">@Localizer["LibraryStatsLoadError"]</MudAlert>
+    }
+    else if (volumes.Count == 0)
+    {
+        <MudPaper Class="stats-empty-state pa-6" Elevation="0">
+            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" Size="Size.Large" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">@Localizer["LibraryStatsEmptyTitle"]</MudText>
+                <MudText Color="Color.Secondary" Align="Align.Center">@Localizer["LibraryStatsEmptyMessage"]</MudText>
+                <MudButton Href="/catalog" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.Search">
+                    @Localizer["Catalog"]
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <MudGrid Spacing="3">
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Class="stats-card stats-card-primary pa-4" Elevation="1">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <div>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["VolumesOwned"]</MudText>
+                            <MudText Typo="Typo.h3" Class="stats-value">@CountOwnership(VolumeStatus.Own)</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Outlined.CollectionsBookmark" Size="Size.Large" Color="Color.Primary" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Class="stats-card pa-4" Elevation="1">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <div>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["TrackedVolumes"]</MudText>
+                            <MudText Typo="Typo.h3" Class="stats-value">@volumes.Count</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Outlined.LibraryBooks" Size="Size.Large" Color="Color.Info" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Class="stats-card pa-4" Elevation="1">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <div>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["VolumesCompleted"]</MudText>
+                            <MudText Typo="Typo.h3" Class="stats-value">@CountReading(ReadingStatus.Completed)</MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Outlined.CheckCircleOutline" Size="Size.Large" Color="Color.Success" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" sm="6" lg="3">
+                <MudPaper Class="stats-card pa-4" Elevation="1">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <div>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["AverageRating"]</MudText>
+                            <MudText Typo="Typo.h3" Class="stats-value">
+                                @(AverageRating.HasValue ? AverageRating.Value.ToString("0.0") : "—")
+                                @if (AverageRating.HasValue)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.Star" Size="Size.Small" Color="Color.Warning" />
+                                }
+                            </MudText>
+                        </div>
+                        <MudIcon Icon="@Icons.Material.Outlined.StarOutline" Size="Size.Large" Color="Color.Warning" />
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="6">
+                <MudPaper Class="stats-panel pa-4 pa-sm-5" Elevation="1">
+                    <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["OwnershipStatusBreakdown"]</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["OwnershipStatusDescription"]</MudText>
+                    @if (OwnershipChartData.Any(value => value > 0))
+                    {
+                        <MudChart T="double" ChartType="ChartType.Donut" ChartSeries="@OwnershipChartSeries" ChartLabels="@OwnershipChartLabels" Width="100%" Height="280px" />
+                    }
+                    <MudStack Spacing="1" Class="stats-legend">
+                        @foreach (var status in OwnershipStatuses)
+                        {
+                            <MudStack @key="status" Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudText Typo="Typo.body2">@GetOwnershipLabel(status)</MudText>
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@CountOwnership(status)</MudChip>
+                            </MudStack>
+                        }
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+            <MudItem xs="12" md="6">
+                <MudPaper Class="stats-panel pa-4 pa-sm-5" Elevation="1">
+                    <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["ReadingStatusBreakdown"]</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["ReadingStatusDescription"]</MudText>
+                    @if (ReadingChartData.Any(value => value > 0))
+                    {
+                        <MudChart T="double" ChartType="ChartType.Donut" ChartSeries="@ReadingChartSeries" ChartLabels="@ReadingChartLabels" Width="100%" Height="280px" />
+                    }
+                    <MudStack Spacing="1" Class="stats-legend">
+                        @foreach (var status in ReadingStatuses)
+                        {
+                            <MudStack @key="status" Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudText Typo="Typo.body2">@GetReadingLabel(status)</MudText>
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@CountReading(status)</MudChip>
+                            </MudStack>
+                        }
+                    </MudStack>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+
+        <MudPaper Class="stats-panel pa-4 pa-sm-5" Elevation="1">
+            <MudText Typo="Typo.h6" GutterBottom="true">@Localizer["LibraryGrowth"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["LibraryGrowthDescription"]</MudText>
+            @if (timelinePoints.Count > 0)
+            {
+                <MudChart T="double" ChartType="ChartType.Line" ChartSeries="@TimelineChartSeries" ChartLabels="@TimelineChartLabels" Width="100%" Height="360px" />
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Info" Class="mt-4">@Localizer["LibraryTimelineEmpty"]</MudAlert>
+            }
+        </MudPaper>
+
+        <MudPaper Class="stats-reading-summary pa-4 pa-sm-5" Elevation="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+                <MudIcon Icon="@Icons.Material.Outlined.MenuBook" Color="Color.Primary" />
+                <MudText Typo="Typo.h6">@Localizer["ReadingHighlights"]</MudText>
+            </MudStack>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="4">
+                    <MudText Typo="Typo.h5" Color="Color.Success">@CountReading(ReadingStatus.Completed)</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["CompletedVolumes"]</MudText>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudText Typo="Typo.h5" Color="Color.Primary">@CountReading(ReadingStatus.Reading)</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["CurrentlyReading"]</MudText>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudText Typo="Typo.h5" Color="Color.Warning">@(AverageRating.HasValue ? $"{AverageRating.Value:0.0} / 5" : "—")</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@Localizer["AverageRating"]</MudText>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+    }
+</MudStack>
+
+<style>
+    .library-stats-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 8px 0 24px;
+    }
+
+    .stats-card,
+    .stats-panel,
+    .stats-reading-summary,
+    .stats-empty-state {
+        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-divider));
+        border-radius: 16px;
+        background: color-mix(in srgb, var(--mud-palette-surface) 96%, var(--mud-palette-primary) 4%);
+    }
+
+    .stats-card {
+        min-height: 112px;
+    }
+
+    .stats-card-primary {
+        background: color-mix(in srgb, var(--mud-palette-primary) 9%, var(--mud-palette-surface));
+    }
+
+    .stats-value {
+        margin-top: 6px;
+        font-weight: 700;
+    }
+
+    .stats-legend {
+        max-width: 360px;
+        margin: 0 auto;
+    }
+</style>
+
+@code {
+    private static readonly VolumeStatus[] OwnershipStatuses =
+    [VolumeStatus.Own, VolumeStatus.Preorder, VolumeStatus.Wishlist, VolumeStatus.Gone];
+
+    private static readonly ReadingStatus[] ReadingStatuses =
+    [ReadingStatus.None, ReadingStatus.PlanToRead, ReadingStatus.Reading, ReadingStatus.Completed, ReadingStatus.OnHold, ReadingStatus.Dropped];
+
+    private readonly UserShelfFilterOptions filterOptions = new();
+    private List<UserVolumeCard> volumes = [];
+    private List<TimelinePoint> timelinePoints = [];
+    private bool isLoading = true;
+    private bool loadFailed;
+
+    private double? AverageRating
+    {
+        get
+        {
+            var ratings = volumes.Where(volume => volume.UserRating.HasValue).Select(volume => volume.UserRating!.Value).ToArray();
+            return ratings.Length == 0 ? null : ratings.Average();
+        }
+    }
+
+    private string[] OwnershipChartLabels => OwnershipStatuses.Select(GetOwnershipLabel).ToArray();
+    private double[] OwnershipChartData => OwnershipStatuses.Select(status => (double)CountOwnership(status)).ToArray();
+    private string[] ReadingChartLabels => ReadingStatuses.Select(GetReadingLabel).ToArray();
+    private double[] ReadingChartData => ReadingStatuses.Select(status => (double)CountReading(status)).ToArray();
+    private List<ChartSeries<double>> OwnershipChartSeries => [new() { Name = Localizer["TrackedVolumes"], Data = OwnershipChartData }];
+    private List<ChartSeries<double>> ReadingChartSeries => [new() { Name = Localizer["ReadingStatusBreakdown"], Data = ReadingChartData }];
+    private string[] TimelineChartLabels => timelinePoints
+        .Select((point, index) => index == 0
+            || point.Date.Year != timelinePoints[index - 1].Date.Year
+                ? point.Date.ToString("yyyy", System.Globalization.CultureInfo.CurrentCulture)
+                : string.Empty)
+        .ToArray();
+    private List<ChartSeries<double>> TimelineChartSeries =>
+    [
+        new() { Name = Localizer["LibraryVolumesSeries"], Data = timelinePoints.Select(point => (double)point.OwnedVolumes).ToArray() },
+        new() { Name = Localizer["CompletedVolumesSeries"], Data = timelinePoints.Select(point => (double)point.CompletedVolumes).ToArray() }
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var userId = await GetUserId();
+            volumes = (await VolumeService.GetUserVolumes(userId, filterOptions)).ToList();
+            var timeline = await VolumeService.GetUserLibraryTimeline(userId);
+            BuildTimeline(timeline);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to load library statistics for the current user.");
+            loadFailed = true;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private int CountOwnership(VolumeStatus status) => volumes.Count(volume => volume.CurrentOwnershipStatus == status);
+
+    private int CountReading(ReadingStatus status) => status == ReadingStatus.None
+        ? volumes.Count(volume => volume.CurrentOwnershipStatus == VolumeStatus.Own && !volume.HasReadingHistory)
+        : volumes.Count(volume => volume.CurrentReadingStatus == status);
+
+    private void BuildTimeline(LibraryTimelineDto timeline)
+    {
+        var ownedByDate = timeline.OwnedVolumeDates
+            .GroupBy(date => date.ToLocalTime().Date)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var completedByDate = timeline.CompletedVolumeDates
+            .GroupBy(date => date.ToLocalTime().Date)
+            .ToDictionary(group => group.Key, group => group.Count());
+        var dates = ownedByDate.Keys.Concat(completedByDate.Keys).Distinct().Order().ToArray();
+        var ownedVolumes = 0;
+        var completedVolumes = 0;
+
+        timelinePoints = [];
+        foreach (var date in dates)
+        {
+            ownedVolumes += ownedByDate.GetValueOrDefault(date);
+            completedVolumes += completedByDate.GetValueOrDefault(date);
+            timelinePoints.Add(new TimelinePoint(date, ownedVolumes, completedVolumes));
+        }
+    }
+
+    private string GetOwnershipLabel(VolumeStatus status) => status switch
+    {
+        VolumeStatus.Own => Localizer["Own"],
+        VolumeStatus.Preorder => Localizer["Preorder"],
+        VolumeStatus.Wishlist => Localizer["Wishlist"],
+        VolumeStatus.Gone => Localizer["OwnershipGone"],
+        _ => status.ToString()
+    };
+
+    private string GetReadingLabel(ReadingStatus status) => status switch
+    {
+        ReadingStatus.None => Localizer["NotRead"],
+        ReadingStatus.PlanToRead => Localizer["ReadingPlanToRead"],
+        ReadingStatus.Reading => Localizer["ReadingInProgress"],
+        ReadingStatus.Completed => Localizer["ReadingCompleted"],
+        ReadingStatus.OnHold => Localizer["ReadingOnHold"],
+        ReadingStatus.Dropped => Localizer["ReadingDropped"],
+        _ => status.ToString()
+    };
+
+    private sealed record TimelinePoint(DateTime Date, int OwnedVolumes, int CompletedVolumes);
+}

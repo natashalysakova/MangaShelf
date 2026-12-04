@@ -2,7 +2,6 @@
 @page "/login"
 @using MangaShelf.Controllers.Models
 @inject IUiLocalizationService Localizer
-@inject IJSRuntime JS
 
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
@@ -13,19 +12,23 @@
     </MudItem>
     <MudItem xs="12" sm="4">
         <StatusMessage Message="@Error" />
-        <EditForm Model="Input" FormName="login" OnValidSubmit="HandleSubmit">
-            <DataAnnotationsValidator />
+        <form method="post" action="/Auth/Login">
+            <input type="hidden" name="returnUrl" value="@ReturnUrl" />
             <MudStack Spacing="3" AlignItems="AlignItems.Center" JustifyContent="JustifyContent.Center">
-                <MudTextField @bind-Value="Input.Username" id="Input.Username" autocomplete="username"
-                              aria-required="true" FullWidth="true" Label="@Localizer["Username"]"
+                <MudTextField T="string" @bind-Value="Input.Username" id="username" autocomplete="username" aria-required="true"
+                              Required="true" FullWidth="true"
+                              Label="@Localizer["Username"]" name="username"
                               AdornmentIcon="@Icons.Material.Filled.Person" Adornment="Adornment.Start"
                               For="@(() => Input.Username)" />
-                <MudTextField @bind-Value="Input.Password" id="Input.Password" type="password"
-                              autocomplete="new-password" aria-required="true" FullWidth="true" 
-                              Label="@Localizer["Password"]" 
+                <MudTextField T="string" @bind-Value="Input.Password" id="password" type="password" autocomplete="current-password"
+                              aria-required="true" Required="true" FullWidth="true"
+                              Label="@Localizer["Password"]" name="password"
                               AdornmentIcon="@Icons.Material.Filled.Key" Adornment="Adornment.Start"
                               InputType="InputType.Password" For="@(() => Input.Password)" />
-                <MudCheckBox T="bool" @bind-Checked="@Input.RememberMe" Label="@Localizer["RememberMe"]" />
+                <label>
+                    <input type="checkbox" name="rememberMe" value="true" />
+                    @Localizer["RememberMe"]
+                </label>
                 <MudText Typo="Typo.subtitle1">
                     <MudLink Href="/Account/ForgotPassword">@Localizer["ForgotPassword"]</MudLink>
                 </MudText>
@@ -33,21 +36,13 @@
                 <MudButton ButtonType="ButtonType.Submit" Size="Size.Large" Color="Color.Primary"
                            Variant="Variant.Filled" FullWidth="false">@Localizer["Login"]</MudButton>
             </MudStack>
-        </EditForm>
+        </form>
     </MudItem>
 </MudGrid>
-<form id="login-post-form" method="post" action="/Auth/Login" hidden>
-    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
-    <input type="hidden" name="Username" value="@Input.Username" />
-    <input type="password" hidden name="Password" value="@Input.Password" />
-    <input type="hidden" name="rememberMe" value="@Input.RememberMe.ToString().ToLowerInvariant()" />
-</form>
 @code {
 
     [SupplyParameterFromQuery(Name = "returnUrl")]
     private string? ReturnUrl { get; set; }
-
-    private string? errorMessage;
 
     [SupplyParameterFromQuery(Name = "error")]
     private string? Error { get; set; }
@@ -56,16 +51,9 @@
 
     protected override void OnInitialized()
     {
-        errorMessage = Error;
-
         if (string.IsNullOrEmpty(ReturnUrl))
         {
             ReturnUrl = "/";
         }
-    }
-
-    private async Task HandleSubmit()
-    {
-        await JS.InvokeVoidAsync("submitFormById", "login-post-form");
     }
 }
