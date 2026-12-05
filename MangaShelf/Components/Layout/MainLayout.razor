@@ -18,28 +18,49 @@
 @* Needed for snackbars *@
 <MudSnackbarProvider />
 
-<MudLayout>
-    <MudAppBar Elevation="1" Class="manga-gradient-background">
-        <NavMenu />
-    </MudAppBar>
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Large" >
-            <MudPaper Width="100%" Square="true" Class="catalog-paper" MinHeight="calc(100vh - 64px - 48px)">
+<div class="manga-app-shell">
+    <aside class="manga-sidebar @SidebarClass" aria-label="Main navigation">
+        <div class="manga-sidebar-brand">
+            <MudIcon Icon="@Icons.Custom.Brands.MudBlazor" Size="Size.Large" />
+            <MudButton Href="/" Class="manga-sidebar-title">
+                <MudText Typo="Typo.h6">@Localizer["MangaShelf"]</MudText>
+            </MudButton>
+        </div>
+        <NavMenu OnNavigate="CloseDrawer" />
+    </aside>
+
+    @if (_drawerOpen)
+    {
+        <button type="button" class="manga-sidebar-backdrop" aria-label="Close navigation" @onclick="CloseDrawer"></button>
+    }
+
+    <main class="manga-main">
+        <header class="manga-topbar">
+            <MudIconButton Icon="@Icons.Material.Outlined.Menu"
+                           Color="Color.Inherit"
+                           Class="manga-mobile-menu-toggle"
+                           aria-label="Toggle navigation"
+                           OnClick="ToggleDrawer" />
+            <MudText Typo="Typo.h6" Class="manga-topbar-title">@Localizer["MangaShelf"]</MudText>
+            <MudSpacer />
+            <CultureSelector />
+        </header>
+
+        <div class="manga-content-container">
+            <div class="manga-page-surface">
                 @Body
-            </MudPaper>
-        </MudContainer>
-        <MudScrollToTop>
-            <MudFab Color="Color.Secondary" StartIcon="@Icons.Material.Filled.ArrowCircleUp" />
-        </MudScrollToTop>
-        <MudAppBar Elevation="1" Dense="true" Fixed="false" Class="manga-gradient-background" Style="z-index:auto;">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Class="px-3 w-100">
-                <MudText Style="font-size:small">COPYRIGHT</MudText>
-                <MudSpacer />
-                <CultureSelector />
-            </MudStack>
-        </MudAppBar>
-    </MudMainContent>
-</MudLayout>
+            </div>
+        </div>
+
+        <footer class="manga-footer">
+            <MudText Typo="Typo.caption">COPYRIGHT</MudText>
+        </footer>
+    </main>
+
+    <MudScrollToTop>
+        <MudFab Color="Color.Secondary" StartIcon="@Icons.Material.Filled.ArrowCircleUp" />
+    </MudScrollToTop>
+</div>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.
@@ -49,11 +70,18 @@
 
 @code
 {
-    private bool _open = false;
+    private bool _drawerOpen;
+
+    private string SidebarClass => _drawerOpen ? "open" : string.Empty;
 
     private void ToggleDrawer()
     {
-        _open = !_open;
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void CloseDrawer()
+    {
+        _drawerOpen = false;
     }
 
     [CascadingParameter]
@@ -108,18 +136,18 @@
         PaletteDark = new PaletteDark()
         {
             Primary = Colors.LightBlue.Darken1,
-            Secondary = Colors.Orange.Default,
-            SecondaryDarken = Colors.Orange.Darken2,
-            SecondaryLighten = Colors.Orange.Lighten2,
+            Secondary = "#f4ce55",
+            SecondaryDarken = "#d9ae3d",
+            SecondaryLighten = "#ffe48c",
             Tertiary = Colors.Teal.Accent3,
             TextPrimary = Colors.BlueGray.Lighten4,
             ActionDefault = Colors.Indigo.Lighten3,
             Dark = Colors.BlueGray.Darken3,
             DarkDarken = Colors.BlueGray.Darken4,
             DarkLighten = Colors.BlueGray.Darken2,
-            Surface = "#132137",
-            Background = "#0f0f1a",
-            AppbarBackground = "#2d3561"
+            Surface = "#202c43",
+            Background = "#10182b",
+            AppbarBackground = "#10182b"
         },
         Typography = new Typography()
         {

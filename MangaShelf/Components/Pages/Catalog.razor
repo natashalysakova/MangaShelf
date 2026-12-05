@@ -36,9 +36,9 @@
         <MudStack Row Class="pt-4" style="background-color: transparent" AlignItems="AlignItems.Center"
             Justify="Justify.Center">
             <MudSelect Label="@Localizer["ResultPerPage"]" @bind-Value="PageSize" FitContent="true">
-                <MudSelectItem Value="24"></MudSelectItem>
-                <MudSelectItem Value="48"></MudSelectItem>
-                <MudSelectItem Value="96"></MudSelectItem>
+                <MudSelectItem Value="18"></MudSelectItem>
+                <MudSelectItem Value="36"></MudSelectItem>
+                <MudSelectItem Value="72"></MudSelectItem>
                 <MudSelectItem Value="0">@Localizer["All"]</MudSelectItem>
             </MudSelect>
             <MudSelect Label="@Localizer["OrderBy"]" @bind-Value="OrderBy" FitContent="true">
@@ -166,7 +166,7 @@
         }
     }
 
-    private int _pageSize = 24;
+    private int _pageSize = 18;
     private int PageSize
     {
         get => _pageSize;

@@ -1,143 +1,59 @@
 @implements IDisposable
 @inject NavigationManager NavigationManager
 @inject IUiLocalizationService Localizer
-@rendermode InteractiveServer
 
 @if (IsAccountManagePage)
 {
     <MudPopoverProvider />
 }
 
-<div class="manga-header">
-<MudContainer MaxWidth="MaxWidth.Large" Class="manga-header-inner d-flex align-center px-0 my-0">
-    <div class="manga-header-brand d-flex align-center">
-        <MudIcon Icon="@Icons.Custom.Brands.MudBlazor" Size="Size.Large" />
-        <MudButton Href="/">
-            <MudText Typo="Typo.h5" Class="manga-header-title mx-4">@Localizer["MangaShelf"]</MudText>
-        </MudButton>
-    </div>
+<nav class="manga-sidebar-navigation" aria-label="@Localizer["MangaShelf"]">
+    <MudNavMenu Class="manga-nav-menu">
+        <MudNavLink Href="/catalog" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.ViewList" @onclick="OnNavigationSelected">@Localizer["Catalog"]</MudNavLink>
 
-    <div class="manga-header-primary d-flex align-center">
-        <MudButton Href="/catalog"
-                   StartIcon="@Icons.Material.Outlined.ViewList"
-                   Variant="Variant.Text"
-                   Class="@GetNavClass("/catalog")">
-            @Localizer["Catalog"]
-        </MudButton>
         <AuthorizeView Roles="User">
-            <MudButton Href="/my-shelf"
-                       StartIcon="@Icons.Material.Outlined.Home"
-                       Variant="Variant.Text"
-                       Class="@GetNavClass("/my-shelf")">
-                @Localizer["MyShelf"]
-            </MudButton>
-            <MudButton Href="/what-to-read"
-                       StartIcon="@Icons.Material.Outlined.AutoStories"
-                       Variant="Variant.Text"
-                       Class="@GetNavClass("/what-to-read")">
-                @Localizer["WhatToRead"]
-            </MudButton>
-            <MudButton Href="/wishlist"
-                       StartIcon="@Icons.Material.Outlined.BookmarkBorder"
-                       Variant="Variant.Text"
-                       Class="@GetNavClass("/wishlist")">
-                @Localizer["NavigationWishlist"]
-            </MudButton>
-            <MudButton Href="/preorders"
-                       StartIcon="@Icons.Material.Outlined.ViewList"
-                       Variant="Variant.Text"
-                       Class="@GetNavClass("/preorders")">
-                @Localizer["Preorders"]
-            </MudButton>
-            <MudButton Href="@AddVolumeRoute"
-                       StartIcon="@Icons.Material.Outlined.Add"
-                       Variant="Variant.Text"
-                       Class="@GetNavClass(AddVolumeRoute)">
-                @Localizer["AddVolume"]
-            </MudButton>
+            <MudDivider Class="manga-nav-divider" />
+            <MudNavLink Href="/my-shelf" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Home" @onclick="OnNavigationSelected">@Localizer["MyShelf"]</MudNavLink>
+            <MudNavLink Href="/what-to-read" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.AutoStories" @onclick="OnNavigationSelected">@Localizer["WhatToRead"]</MudNavLink>
+            <MudNavLink Href="/wishlist" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.BookmarkBorder" @onclick="OnNavigationSelected">@Localizer["NavigationWishlist"]</MudNavLink>
+            <MudNavLink Href="/preorders" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.ViewList" @onclick="OnNavigationSelected">@Localizer["Preorders"]</MudNavLink>
+            <MudNavLink Href="@AddVolumeRoute" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.Add" @onclick="OnNavigationSelected">@Localizer["AddVolume"]</MudNavLink>
         </AuthorizeView>
-    </div>
 
-    <MudMenu @bind-Open="_primaryMenuOpen"
-             Label="@Localizer["Catalog"]"
-             StartIcon="@Icons.Material.Outlined.Menu"
-             EndIcon="@Icons.Material.Filled.ArrowDropDown"
-             Variant="Variant.Text"
-             Class="manga-header-menu-item manga-header-mobile-nav"
-             AnchorOrigin="Origin.BottomCenter"
-             TransformOrigin="Origin.TopCenter">
-        <MudMenuItem Href="/catalog" Icon="@Icons.Material.Outlined.ViewList" Class="@GetDropdownItemClass("/catalog")">@Localizer["Catalog"]</MudMenuItem>
-        <AuthorizeView Roles="User">
-            <MudMenuItem Href="/my-shelf" Icon="@Icons.Material.Outlined.Home" Class="@GetDropdownItemClass("/my-shelf")">@Localizer["MyShelf"]</MudMenuItem>
-            <MudMenuItem Href="/what-to-read" Icon="@Icons.Material.Outlined.AutoStories" Class="@GetDropdownItemClass("/what-to-read")">@Localizer["WhatToRead"]</MudMenuItem>
-            <MudMenuItem Href="/wishlist" Icon="@Icons.Material.Outlined.BookmarkBorder" Class="@GetDropdownItemClass("/wishlist")">@Localizer["NavigationWishlist"]</MudMenuItem>
-            <MudMenuItem Href="/preorders" Icon="@Icons.Material.Outlined.ViewList" Class="@GetDropdownItemClass("/preorders")">@Localizer["Preorders"]</MudMenuItem>
-            <MudMenuItem Href="@AddVolumeRoute" Icon="@Icons.Material.Outlined.Add" Class="@GetDropdownItemClass(AddVolumeRoute)">@Localizer["AddVolume"]</MudMenuItem>
-        </AuthorizeView>
-    </MudMenu>
-
-    <MudSpacer />
-
-    <div class="manga-header-actions d-flex align-center">
         <AuthorizeView Roles="Admin">
-            <MudMenu @bind-Open="_adminMenuOpen"
-                     Label="@Localizer["Admin"]"
-                     StartIcon="@Icons.Material.Outlined.Settings"
-                     EndIcon="@Icons.Material.Filled.ArrowDropDown"
-                     Variant="Variant.Text"
-                     Class="@GetNavClass(AdminRoute)"
-                     AnchorOrigin="Origin.BottomRight"
-                     TransformOrigin="Origin.TopRight">
-                <MudMenuItem Disabled="true" Class="manga-menu-heading">@Localizer["AdminPanel"]</MudMenuItem>
-                <MudDivider />
-                <MudMenuItem Href="@AdminRoute" Icon="@Icons.Material.Filled.Store" Class="@GetDropdownItemClass(AdminRoute, exactMatch: true)">@Localizer["AdminDashboard"]</MudMenuItem>
-                <MudMenuItem Href="@AdminVolumesRoute" Icon="@Icons.Material.Filled.Book" Class="@GetDropdownItemClass(AdminVolumesRoute)">@Localizer["AdminVolumes"]</MudMenuItem>
-                <MudMenuItem Href="@AdminVolumeSubmissionsRoute" Icon="@Icons.Material.Filled.RateReview" Class="@GetDropdownItemClass(AdminVolumeSubmissionsRoute)">@Localizer["VolumeSubmissions"]</MudMenuItem>
-                <MudMenuItem Href="@AdminSeriesRoute" Icon="@Icons.Material.Filled.LibraryBooks" Class="@GetDropdownItemClass(AdminSeriesRoute)">@Localizer["AdminSeries"]</MudMenuItem>
-                <MudMenuItem Href="@AdminPublishersRoute" Icon="@Icons.Material.Filled.Print" Class="@GetDropdownItemClass(AdminPublishersRoute)">@Localizer["AdminPublishers"]</MudMenuItem>
-                <MudMenuItem Href="@AdminUsersRoute" Icon="@Icons.Material.Filled.Person" Class="@GetDropdownItemClass(AdminUsersRoute)">@Localizer["AdminUsers"]</MudMenuItem>
-                <MudMenuItem Href="@AdminParsersRoute" Icon="@Icons.Material.Filled.Web" Class="@GetDropdownItemClass(AdminParsersRoute)">@Localizer["AdminParsers"]</MudMenuItem>
-                <MudMenuItem Href="@AdminUpdatesRoute" Icon="@Icons.Material.Filled.Update" Class="@GetDropdownItemClass(AdminUpdatesRoute)">@Localizer["AdminUpdates"]</MudMenuItem>
-                <MudMenuItem Href="@AdminSettingsRoute" Icon="@Icons.Material.Filled.Settings" Class="@GetDropdownItemClass(AdminSettingsRoute)">@Localizer["AdminSettings"]</MudMenuItem>
-            </MudMenu>
+            <MudDivider Class="manga-nav-divider" />
+            <MudNavGroup Title="@Localizer["Admin"]" Icon="@Icons.Material.Outlined.Settings">
+                <MudNavLink Href="@AdminRoute" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Store" @onclick="OnNavigationSelected">@Localizer["AdminDashboard"]</MudNavLink>
+                <MudNavLink Href="@AdminVolumesRoute" Icon="@Icons.Material.Filled.Book" @onclick="OnNavigationSelected">@Localizer["AdminVolumes"]</MudNavLink>
+                <MudNavLink Href="@AdminVolumeSubmissionsRoute" Icon="@Icons.Material.Filled.RateReview" @onclick="OnNavigationSelected">@Localizer["VolumeSubmissions"]</MudNavLink>
+                <MudNavLink Href="@AdminSeriesRoute" Icon="@Icons.Material.Filled.LibraryBooks" @onclick="OnNavigationSelected">@Localizer["AdminSeries"]</MudNavLink>
+                <MudNavLink Href="@AdminPublishersRoute" Icon="@Icons.Material.Filled.Print" @onclick="OnNavigationSelected">@Localizer["AdminPublishers"]</MudNavLink>
+                <MudNavLink Href="@AdminUsersRoute" Icon="@Icons.Material.Filled.Person" @onclick="OnNavigationSelected">@Localizer["AdminUsers"]</MudNavLink>
+                <MudNavLink Href="@AdminParsersRoute" Icon="@Icons.Material.Filled.Web" @onclick="OnNavigationSelected">@Localizer["AdminParsers"]</MudNavLink>
+                <MudNavLink Href="@AdminUpdatesRoute" Icon="@Icons.Material.Filled.Update" @onclick="OnNavigationSelected">@Localizer["AdminUpdates"]</MudNavLink>
+                <MudNavLink Href="@AdminSettingsRoute" Icon="@Icons.Material.Filled.Settings" @onclick="OnNavigationSelected">@Localizer["AdminSettings"]</MudNavLink>
+            </MudNavGroup>
         </AuthorizeView>
 
         <AuthorizeView>
-            <NotAuthorized>
-                <MudButton Href="@loginUrl"
-                           StartIcon="@Icons.Material.Outlined.Login"
-                           Variant="Variant.Text"
-                           Class="manga-header-menu-item">
-                    @Localizer["Login"]
-                </MudButton>
-            </NotAuthorized>
             <Authorized>
-                <MudMenu @bind-Open="_accountMenuOpen"
-                         Label="@Localizer["Account"]"
-                         StartIcon="@Icons.Material.Outlined.AccountCircle"
-                         EndIcon="@Icons.Material.Filled.ArrowDropDown"
-                         Variant="Variant.Text"
-                         Class="manga-header-menu-item"
-                         AnchorOrigin="Origin.BottomRight"
-                         TransformOrigin="Origin.TopRight">
-                    <MudMenuItem Href="@AccountManageRoute" Icon="@Icons.Material.Outlined.AccountCircle" Class="@GetDropdownItemClass(AccountManageRoute, exactMatch: true)">@Localizer["MyAccount"]</MudMenuItem>
-                    <MudMenuItem Href="@LibraryStatsRoute" Icon="@Icons.Material.Outlined.BarChart" Class="@GetDropdownItemClass(LibraryStatsRoute)">@Localizer["LibraryStats"]</MudMenuItem>
-                    <MudMenuItem Href="@AccountChangePasswordRoute" Icon="@Icons.Material.Outlined.Settings" Class="@GetDropdownItemClass(AccountChangePasswordRoute)">@Localizer["AccountSettings"]</MudMenuItem>
-                    <MudDivider />
-                    <form method="post" action="/Auth/Logout" class="manga-menu-logout">
-                        <MudButton ButtonType="ButtonType.Submit"
-                                   StartIcon="@Icons.Material.Outlined.Logout"
-                                   Variant="Variant.Text"
-                                   Class="manga-menu-logout-button">
-                            @Localizer["Logout"]
-                        </MudButton>
-                    </form>
-                </MudMenu>
+                <MudDivider Class="manga-nav-divider" />
+                <MudNavLink Href="@AccountManageRoute" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.AccountCircle" @onclick="OnNavigationSelected">@Localizer["MyAccount"]</MudNavLink>
+                <MudNavLink Href="@LibraryStatsRoute" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.BarChart" @onclick="OnNavigationSelected">@Localizer["LibraryStats"]</MudNavLink>
+                <MudNavLink Href="@AccountChangePasswordRoute" Icon="@Icons.Material.Outlined.Settings" @onclick="OnNavigationSelected">@Localizer["AccountSettings"]</MudNavLink>
+                <form method="post" action="/Auth/Logout" class="manga-sidebar-logout">
+                    <MudButton ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Logout" Variant="Variant.Text" Class="manga-sidebar-link">
+                        @Localizer["Logout"]
+                    </MudButton>
+                </form>
             </Authorized>
+            <NotAuthorized>
+                <MudDivider Class="manga-nav-divider" />
+                <MudNavLink Href="@loginUrl" Icon="@Icons.Material.Outlined.Login" @onclick="OnNavigationSelected">@Localizer["Login"]</MudNavLink>
+            </NotAuthorized>
         </AuthorizeView>
-    </div>
-</MudContainer>
-</div>
+    </MudNavMenu>
+</nav>
 
 @code {
     private const string AdminRoute = "/admin";
@@ -156,11 +72,10 @@
 
     private string loginUrl = "/login";
     private string currentPath = "/";
-    private bool _primaryMenuOpen;
-    private bool _adminMenuOpen;
-    private bool _accountMenuOpen;
-    private bool IsAccountManagePage =>
-        IsRouteOrChild(AccountManageRoute);
+    private bool IsAccountManagePage => IsRouteOrChild(AccountManageRoute);
+
+    [Parameter]
+    public EventCallback OnNavigate { get; set; }
 
     protected override void OnInitialized()
     {
@@ -173,9 +88,6 @@
     {
         UpdateCurrentPath();
         UpdateLoginUrl();
-        _primaryMenuOpen = false;
-        _adminMenuOpen = false;
-        _accountMenuOpen = false;
         _ = InvokeAsync(StateHasChanged);
     }
 
@@ -197,17 +109,7 @@
         currentPath.Equals(route, StringComparison.OrdinalIgnoreCase)
         || currentPath.StartsWith(route + "/", StringComparison.OrdinalIgnoreCase);
 
-    private string GetNavClass(params string[] routes) =>
-        routes.Any(IsRouteOrChild) ? "manga-header-menu-item active" : "manga-header-menu-item";
-
-    private string GetDropdownItemClass(string route, bool exactMatch = false)
-    {
-        var isActive = exactMatch
-            ? currentPath.Equals(route, StringComparison.OrdinalIgnoreCase)
-            : IsRouteOrChild(route);
-
-        return isActive ? "manga-dropdown-item active" : "manga-dropdown-item";
-    }
+    private Task OnNavigationSelected() => OnNavigate.InvokeAsync();
 
     public void Dispose()
     {

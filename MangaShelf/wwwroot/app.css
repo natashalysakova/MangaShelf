@@ -1,10 +1,21 @@
 html, body {
+    margin: 0;
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+:root {
+    --manga-background: #10182b;
+    --manga-sidebar: #172238;
+    --manga-surface: #202c43;
+    --manga-text: #e2e8f0;
+    --manga-muted: #9aa8bf;
+    --manga-accent: #f4ce55;
 }
 
 body {
     /*    background-image: radial-gradient(18% 28% at 34% 41%, rgba(253, 253, 113, 0.2117647059) 7%, rgba(7, 58, 255, 0) 100%), radial-gradient(18% 28% at 26% 69%, rgba(127, 89, 131, 0.3490196078) 6%, rgba(7, 58, 255, 0) 100%), radial-gradient(70% 53% at 36% 76%, #102c36 0%, rgba(7, 58, 255, 0) 100%), radial-gradient(42% 53% at 15% 94%, #050101 7%, rgba(7, 58, 255, 0) 100%), radial-gradient(42% 53% at 34% 72%, #06041d 7%, rgba(7, 58, 255, 0) 100%), radial-gradient(18% 28% at 35% 87%, #1ed879 7%, rgba(7, 58, 255, 0) 100%), radial-gradient(31% 43% at 7% 98%, #611717 24%, rgba(7, 58, 255, 0) 100%), radial-gradient(21% 37% at 72% 23%, rgba(4, 30, 67, 0.6156862745) 24%, rgba(7, 58, 255, 0) 100%), radial-gradient(35% 56% at 91% 74%, rgba(8, 1, 20, 0.9607843137) 0%, rgba(7, 58, 255, 0) 100%), radial-gradient(74% 86% at 67% 38%, rgba(109, 245, 255, 0.6509803922) 24%, rgba(7, 58, 255, 0) 100%), linear-gradient(125deg, #000812 1%, #020d0f 100%);*/
-    background: linear-gradient(135deg, #0f172d 0%, #1a3788 50%, #124c69 100%);
+    color: var(--manga-text);
+    background: radial-gradient(ellipse at top right, #1a2945 0%, var(--manga-background) 48%);
     background-attachment: fixed;
     background-size: cover;
     background-repeat: no-repeat;
@@ -17,26 +28,26 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: #124b69;
+    background: #172238;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #365a8c;
+    background: #3b4c68;
     border-radius: 6px;
-    border: 2px solid #124b69;
+    border: 2px solid #172238;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #4a74b3;
+    background: #596c8c;
 }
 
 html {
     scrollbar-width: thin;
-    scrollbar-color: #365a8c #124b69 !important;
+    scrollbar-color: #3b4c68 #172238 !important;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: var(--manga-accent);
 }
 
 .btn-primary {
@@ -103,7 +114,7 @@ h1:focus {
 }
 
 .manga-gradient-background, .manga-header-menu-item {
-    color: #cefafe !important;
+    color: var(--manga-text) !important;
 }
 
 @keyframes scroll-highlight {
@@ -118,9 +129,9 @@ h1:focus {
 }
 
 .manga-gradient-background {
-    background: linear-gradient(90deg, #0f172d 0%, #1a3788 50%, #124c69 100%);
-    background-color: #0f172d !important;
-    border-bottom: 1px solid #104e64;
+    background: var(--manga-sidebar);
+    background-color: var(--manga-sidebar) !important;
+    border-bottom: 1px solid rgba(184, 198, 220, 0.1);
 }
 
 .manga-card {
