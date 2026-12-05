@@ -16,4 +16,6 @@ public interface IPublisherParser
     bool IsRunning { get; }
 
     public string ParserName { get; }
+
+    public bool SupportsCrawling { get; }
 }

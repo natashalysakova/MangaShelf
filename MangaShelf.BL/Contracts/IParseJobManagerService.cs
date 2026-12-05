@@ -9,7 +9,7 @@ public interface IParseJobManagerService
     Task<int> CreateScheduledJobs(CancellationToken token);
 
     Task CancelJob(Guid parserId, CancellationToken token);
-    Task InitializeParsers(IEnumerable<string> parsers, CancellationToken token);
+    Task InitializeParsers(IEnumerable<IPublisherParser> parsers, CancellationToken token);
 
     Task<IEnumerable<Guid>> PrepareWaitingJobs(CancellationToken token);
 

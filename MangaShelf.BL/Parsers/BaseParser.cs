@@ -69,7 +69,7 @@ public abstract class BaseParser : IPublisherParser
     }
 
 
-
+    public virtual bool SupportsCrawling => true;
     public abstract string SiteUrl { get; }
 
     public abstract string CatalogUrl { get; }
