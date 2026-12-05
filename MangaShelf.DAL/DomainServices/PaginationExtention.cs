@@ -43,6 +43,11 @@ public static class PaginationExtention
             return query;
         }
 
+        if (paginationOptions.SeriesType.HasValue)
+        {
+            query = query.Where(x => x.Series!.Type == (SeriesType)paginationOptions.SeriesType.Value);
+        }
+
         if (paginationOptions?.ReleaseFilter != ReleaseFilter.None)
         {
             switch (paginationOptions!.ReleaseFilter)

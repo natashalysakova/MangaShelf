@@ -91,6 +91,10 @@
             _selectedRating = 0;
             Reading.Review = null;
         }
+        else if (status is ReadingStatus.Completed)
+        {
+            selectedEndDate = DateTime.Today;
+        }
     }
 
     private void Submit()
