@@ -264,6 +264,15 @@
   <data name="NoUnstartedSeries" xml:space="preserve">
     <value>There are no unstarted published series to suggest right now.</value>
   </data>
+  <data name="PickUpWhereYouLeftOff" xml:space="preserve">
+    <value>Continue stories you already know</value>
+  </data>
+  <data name="ContinueReading" xml:space="preserve">
+    <value>Continue where you left off</value>
+  </data>
+  <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
+    <value>You are not currently reading any volumes.</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Explore this series</value>
   </data>
@@ -573,6 +582,39 @@
   <data name="SeriesType" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Manga</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Manhwa</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Manhua</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>Light Novel</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>Graphic Novel</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Comic</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Artbook</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Cookbook</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
   <data name="ShowPreviewOverlay" xml:space="preserve">
     <value>Show Preview Overlay</value>
   </data>
@@ -614,6 +656,12 @@
   </data>
   <data name="VolumeType" xml:space="preserve">
     <value>Volume Type</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>Physical</value>
+  </data>
+  <data name="Digital" xml:space="preserve">
+    <value>Digital</value>
   </data>
   <data name="LengthError" xml:space="preserve">
     <value>The {0} must be at least {2} and at max {1} characters long.</value>

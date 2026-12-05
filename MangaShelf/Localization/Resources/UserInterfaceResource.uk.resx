@@ -264,6 +264,15 @@
   <data name="NoUnstartedSeries" xml:space="preserve">
     <value>Наразі немає опублікованих серій для рекомендації.</value>
   </data>
+  <data name="PickUpWhereYouLeftOff" xml:space="preserve">
+    <value>Читайте продовження вже знайомих історій</value>
+  </data>
+  <data name="ContinueReading" xml:space="preserve">
+    <value>Продовжити там, де зупинились</value>
+  </data>
+  <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
+    <value>Зараз у вас немає томів зі статусом «Читаю».</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Переглянути серію</value>
   </data>
@@ -573,6 +582,39 @@
   <data name="SeriesType" xml:space="preserve">
     <value>Тип</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Невідомо</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Манґа</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Манхва</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Маньхуа</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>Ранобе</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>Графічний роман</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Комікс</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Артбук</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Кулінарна книга</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Книга</value>
+  </data>
   <data name="ShowPreviewOverlay" xml:space="preserve">
     <value>Показати накладання прев'ю</value>
   </data>
@@ -614,6 +656,12 @@
   </data>
   <data name="VolumeType" xml:space="preserve">
     <value>Тип тому</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>Фізичний</value>
+  </data>
+  <data name="Digital" xml:space="preserve">
+    <value>Цифровий</value>
   </data>
   <data name="LengthError" xml:space="preserve">
     <value>Поле {0} Повинно бути від {2} до {1} символів.</value>

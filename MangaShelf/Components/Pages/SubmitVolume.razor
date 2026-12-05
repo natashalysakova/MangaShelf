@@ -104,7 +104,7 @@
                         <MudSelect T="VolumeType" @bind-Value="_form.Type" Label="@Localizer["VolumeType"]" FullWidth="true">
                             @foreach (var type in Enum.GetValues<VolumeType>())
                             {
-                                <MudSelectItem Value="@type">@Localizer[type]</MudSelectItem>
+                                <MudSelectItem Value="@type">@(type == VolumeType.NotSpecified ? Localizer["All"] : Localizer[type])</MudSelectItem>
                             }
                         </MudSelect>
                         <MudNumericField T="int" @bind-Value="_form.AgeRestriction" Label="@Localizer["AgeRestriction"]" Min="0" />

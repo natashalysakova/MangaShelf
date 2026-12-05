@@ -10,4 +10,5 @@ public interface IFilterOptions
     bool OrderIsAsc { get; init; }
 
     ReleaseFilter ReleaseFilter { get; init; }
+    int? SeriesType { get; init; }
 }

@@ -8,5 +8,6 @@ public sealed class UserVolumeProgressDto
     public bool IsOwned { get; init; }
     public bool IsGone { get; init; }
     public bool HasStartedReading { get; init; }
+    public bool IsCurrentlyReading { get; init; }
     public bool IsCompleted { get; init; }
 }

@@ -696,6 +696,11 @@ public class VolumeService(
                     .FirstOrDefault() == VolumeStatus.Gone,
                 HasStartedReading = volume.Readers.Any(reading => reading.UserId == userId.Value
                     && reading.Status != ReadingStatus.PlanToRead),
+                IsCurrentlyReading = volume.Readers
+                    .Where(reading => reading.UserId == userId.Value)
+                    .OrderByDescending(reading => reading.StartedAt)
+                    .Select(reading => (ReadingStatus?)reading.Status)
+                    .FirstOrDefault() == ReadingStatus.Reading,
                 IsCompleted = volume.Readers
                     .Where(reading => reading.UserId == userId.Value)
                     .OrderByDescending(reading => reading.StartedAt)
@@ -750,10 +755,9 @@ public class VolumeService(
         var completedVolumeDates = await context.Readings
             .AsNoTracking()
             .Where(reading => reading.UserId == userId.Value
-                && reading.Status == ReadingStatus.Completed
-                && reading.FinishedAt.HasValue)
+                && reading.Status == ReadingStatus.Completed)
             .GroupBy(reading => reading.VolumeId)
-            .Select(group => group.Min(reading => reading.FinishedAt!.Value))
+            .Select(group => group.Min(reading => reading.FinishedAt ?? reading.StartedAt))
             .ToListAsync(token);
 
         return new LibraryTimelineDto

@@ -19,4 +19,5 @@ public record FilterOptions : IFilterOptions
     public bool OrderIsAsc { get ; init; }
 
     public ReleaseFilter ReleaseFilter { get; init; }
+    public int? SeriesType { get; init; }
 }
