@@ -273,6 +273,15 @@
   <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
     <value>Зараз у вас немає томів зі статусом «Читаю».</value>
   </data>
+  <data name="PlannedVolumes" xml:space="preserve">
+    <value>Заплановані томи</value>
+  </data>
+  <data name="PlannedVolumesDescription" xml:space="preserve">
+    <value>Томи, які ви позначили для читання пізніше.</value>
+  </data>
+  <data name="NoPlannedVolumes" xml:space="preserve">
+    <value>У вас немає запланованих томів.</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Переглянути серію</value>
   </data>
