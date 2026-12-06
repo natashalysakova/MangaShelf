@@ -203,7 +203,7 @@ public class VolumeSubmissionServiceTests : IDisposable
         await _service.ApproveAsync(submissionId, "admin-id", Token);
 
         await using var resultContext = CreateContext();
-        var volume = await resultContext.Volumes.SingleAsync(Token);
+        var volume = await resultContext.Volumes.Include(x=>x.VolumeGroup).SingleAsync(Token);
         Assert.Equal(seriesId, volume.VolumeGroup!.SeriesId);
         Assert.Single(await resultContext.Series.ToListAsync(Token));
         Assert.Single(await resultContext.Publishers.ToListAsync(Token));
