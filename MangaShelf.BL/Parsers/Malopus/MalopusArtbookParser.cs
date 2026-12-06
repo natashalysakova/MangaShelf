@@ -11,7 +11,7 @@ namespace MangaShelf.BL.Parsers.Malopus;
 public class MalopusArtbookParser : MalopusParser
 {
     public override string CatalogUrl => "/artbooks/";
-    public MalopusArtbookParser(ILogger<MalopusArtbookParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Malopus)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
+    public MalopusArtbookParser(ILogger<MalopusArtbookParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Advanced)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
     {
     }
 

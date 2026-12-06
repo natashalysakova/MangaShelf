@@ -4,5 +4,5 @@ public enum HtmlDownloaderKeys
 {
     Basic,
     Advanced,
-    Malopus
+    AmazonApi
 }

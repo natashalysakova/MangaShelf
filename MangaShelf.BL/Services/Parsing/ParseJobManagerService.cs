@@ -40,7 +40,9 @@ public class ParseJobManagerService : IParseJobManagerService
         var currentTime = DateTimeOffset.Now;
         var allParsers = await dbContext.Parsers
             .Include(p => p.Jobs)
+            .Where(p => p.SupportsCrawling)
             .ToListAsync(token);
+
         var parsersToRun = allParsers.Where(x => x.NextRun <= currentTime && x.IsActive).ToList();
 
         _logger.LogDebug("CreateScheduledJobs: Found {TotalParsers} parsers, {ReadyParsers} ready to run. Current time: {CurrentTime}", 
@@ -113,26 +115,28 @@ public class ParseJobManagerService : IParseJobManagerService
         return job.Id;
     }
 
-    public async Task InitializeParsers(IEnumerable<string> parsers, CancellationToken token)
+    public async Task InitializeParsers(IEnumerable<IParser> parsers, CancellationToken token)
     {
         using var context = await _dbContextFactory.CreateDbContextAsync(token);
-        foreach (var parserName in parsers)
+        foreach (var parser in parsers)
         {
-            var parser = await context.Parsers.FirstOrDefaultAsync(p => p.ParserName == parserName, token);
-            if (parser is not null)
+            var existingParser = await context.Parsers.FirstOrDefaultAsync(p => p.ParserName == parser.ParserName, token);
+            if (existingParser is not null)
             {
                 if (_options.ResetNextRun)
                 {
-                    parser.NextRun = DateTimeOffset.Now;
+                    existingParser.NextRun = DateTimeOffset.Now;
                 }
+                existingParser.SupportsCrawling = parser.SupportsCrawling;
                 continue;
             }
 
             context.Parsers.Add(new ParserModel
             {
-                ParserName = parserName,
+                ParserName = parser.ParserName,
                 Status = ParserStatus.Idle,
-                NextRun = DateTimeOffset.Now
+                NextRun = DateTimeOffset.Now,
+                SupportsCrawling = parser.SupportsCrawling
             });
         }
 
@@ -356,5 +360,23 @@ public class ParseJobManagerService : IParseJobManagerService
 
         dbContext.RemoveRange(jobsToDelete);
         return await dbContext.SaveChangesAsync(token);
+    }
+
+    public async Task<Guid> CreateCollectionJob(string parserName, string url, CancellationToken token)
+    {
+        using var dbContext = _dbContextFactory.CreateDbContext();
+        var parser = dbContext.Parsers.SingleOrDefault(p => p.ParserName == parserName);
+        if (parser == null)
+        {
+            throw new Exception($"No parser found with name {parserName}");
+        }
+
+        var job = CreateJobInternal(parser, ParserRunType.Collection, url);
+        parser.Jobs.Add(job);
+
+        await dbContext.SaveChangesAsync(token);
+        await TransitionJobState(job.Id, ParseJobTrigger.JobCreated, context: "Collection job created", token: token);
+        return job.Id;
+
     }
 }

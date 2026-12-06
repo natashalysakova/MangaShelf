@@ -783,6 +783,24 @@
   <data name="PendingApproval" xml:space="preserve">
     <value>Адміністратор перевірить пропозицію перед додаванням до каталогу.</value>
   </data>
+  <data name="SubmitVolumeDetails" xml:space="preserve">
+    <value>Ввести дані тому</value>
+  </data>
+  <data name="SubmitVolumeUrl" xml:space="preserve">
+    <value>Надіслати посилання на том</value>
+  </data>
+  <data name="VolumeUrl" xml:space="preserve">
+    <value>Посилання на том</value>
+  </data>
+  <data name="UrlSubmissionInfo" xml:space="preserve">
+    <value>Посилання підтримуваних видавництв буде передано парсеру. Інші посилання надійдуть адміністраторам на перевірку.</value>
+  </data>
+  <data name="UrlParserJobCreated" xml:space="preserve">
+    <value>Посилання передано відповідному парсеру.</value>
+  </data>
+  <data name="UrlSubmittedForReview" xml:space="preserve">
+    <value>Для цього посилання не знайдено парсер. Його надіслано адміністраторам на перевірку.</value>
+  </data>
   <data name="SubmissionSent" xml:space="preserve">
     <value>Том надіслано на затвердження адміністратору.</value>
   </data>
@@ -824,6 +842,12 @@
   </data>
   <data name="NoPendingSubmissions" xml:space="preserve">
     <value>Немає пропозицій, що очікують на перевірку.</value>
+  </data>
+  <data name="ParserUrlProposals" xml:space="preserve">
+    <value>Непідтримувані посилання</value>
+  </data>
+  <data name="UrlProposalRejected" xml:space="preserve">
+    <value>Пропозицію посилання відхилено.</value>
   </data>
   <data name="SubmittedBy" xml:space="preserve">
     <value>Автор пропозиції</value>
