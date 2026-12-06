@@ -1,0 +1,68 @@
+@typeparam TItem
+@using MangaShelf.BL.Dto
+
+<MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
+    <MudText Typo="Typo.h5" GutterBottom="true">@Title</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Description</MudText>
+    @if (!Items.Any())
+    {
+        <MudText Color="Color.Secondary">@EmptyMessage</MudText>
+    }
+    else
+    {
+        <MudGrid Spacing="2">
+            @foreach (var item in Items)
+            {
+                var card = CardFactory(item);
+                <MudItem @key="card.VolumeId" xs="6" sm="4" md="3" lg="2">
+                    <MudStack Spacing="1">
+                        <UserVolumeCardComponent VolumeCard="card"
+                                                 OnCardClick="OnCardClick"
+                                                 BadgeText="@BadgeTextSelector?.Invoke(item)"
+                                                 BadgeColor="BadgeColor"
+                                                 ShowTitle="ShowTitle"
+                                                 ShowReadingStatus="false"
+                                                 ShowOwinershipStatus="false" />
+                    </MudStack>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+</MudPaper>
+
+<style>
+    .recommendation-section {
+        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-divider));
+        border-radius: 16px;
+        background: color-mix(in srgb, var(--mud-palette-surface) 96%, var(--mud-palette-primary) 4%);
+    }
+</style>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Description { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string EmptyMessage { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public IEnumerable<TItem> Items { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Func<TItem, UserVolumeCard> CardFactory { get; set; } = default!;
+
+    [Parameter]
+    public Func<TItem, string?>? BadgeTextSelector { get; set; }
+
+    [Parameter]
+    public Color BadgeColor { get; set; } = Color.Primary;
+
+    [Parameter]
+    public bool ShowTitle { get; set; } = true;
+
+    [Parameter]
+    public EventCallback<string> OnCardClick { get; set; }
+}

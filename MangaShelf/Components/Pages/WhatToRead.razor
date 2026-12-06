@@ -37,86 +37,51 @@
     }
     else
     {
-        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
-            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["DiscoverSeries"]</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["DiscoverSeriesDescription"]</MudText>
-            @if (unstartedSeries.Count == 0)
-            {
-                <MudText Color="Color.Secondary">@Localizer["NoUnstartedSeries"]</MudText>
-            }
-            else
-            {
-                <MudGrid Spacing="2">
-                    @foreach (var series in unstartedSeries)
-                    {
-                        <MudItem @key="series.Id" xs="6" sm="4" md="3" lg="2">
-                            <MudStack Spacing="1">
-                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(series)"
-                                                         OnCardClick="OpenVolumeModal"
-                                                         BadgeColor="Color.Primary"
-                                                         ShowTitle="false"
-                                                         ShowReadingStatus="false"
-                                                         ShowOwinershipStatus="false" />
-                            </MudStack>
-                        </MudItem>
-                    }
-                </MudGrid>
-            }
-        </MudPaper>
+        <RecommendationSection TItem="VolumeRecommendation"
+                               Title="@Localizer["CurrentlyReading"]"
+                               Description="@Localizer["ContinueReading"]"
+                               EmptyMessage="@Localizer["NoCurrentlyReadingVolumes"]"
+                               Items="currentlyReadingVolumes"
+                               CardFactory="ToUserVolumeCard"
+                               OnCardClick="OpenVolumeModal" />
 
-        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
-            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["NewVolumesInYourSeries"]</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["NewVolumesInYourSeriesDescription"]</MudText>
-            @if (nextVolumes.Count == 0)
-            {
-                <MudText Color="Color.Secondary">@Localizer["NoNewVolumesInYourSeries"]</MudText>
-            }
-            else
-            {
-                <MudGrid Spacing="2">
-                    @foreach (var recommendation in nextVolumes)
-                    {
-                        <MudItem @key="recommendation.Volume.Id" xs="6" sm="4" md="3" lg="2">
-                            <MudStack Spacing="1">
-                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(recommendation)"
-                                                         OnCardClick="OpenVolumeModal"
-                                                         BadgeText="@GetBadgeLabel(recommendation.MoreVolumes)"
-                                                         BadgeColor="Color.Info"
-                                                         ShowReadingStatus="false"
-                                                         ShowOwinershipStatus="false" />
-                            </MudStack>
-                        </MudItem>
-                    }
-                </MudGrid>
-            }
-        </MudPaper>
+        <RecommendationSection TItem="VolumeRecommendation"
+                               Title="@Localizer["PlannedVolumes"]"
+                               Description="@Localizer["PlannedVolumesDescription"]"
+                               EmptyMessage="@Localizer["NoPlannedVolumes"]"
+                               Items="plannedVolumes"
+                               CardFactory="ToUserVolumeCard"
+                               OnCardClick="OpenVolumeModal" />
 
-        <MudPaper Class="recommendation-section pa-4 pa-sm-5" Elevation="1">
-            <MudText Typo="Typo.h5" GutterBottom="true">@Localizer["ContinueYourSeries"]</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">@Localizer["ContinueYourSeriesDescription"]</MudText>
-            @if (missingVolumes.Count == 0)
-            {
-                <MudText Color="Color.Secondary">@Localizer["NoMissingVolumes"]</MudText>
-            }
-            else
-            {
-                <MudGrid Spacing="2">
-                    @foreach (var recommendation in missingVolumes)
-                    {
-                        <MudItem @key="recommendation.Volume.Id" xs="6" sm="4" md="3" lg="2">
-                            <MudStack Spacing="1">
-                                <UserVolumeCardComponent VolumeCard="@ToUserVolumeCard(recommendation)"
-                                                         OnCardClick="OpenVolumeModal"
-                                                         BadgeText="@GetBadgeLabel(recommendation.AvailableToPurchaseCount)"
-                                                         BadgeColor="Color.Warning"
-                                                         ShowReadingStatus="false"
-                                                         ShowOwinershipStatus="false" />
-                            </MudStack>
-                        </MudItem>
-                    }
-                </MudGrid>
-            }
-        </MudPaper>
+        <RecommendationSection TItem="SeriesRecommendation"
+                               Title="@Localizer["DiscoverSeries"]"
+                               Description="@Localizer["DiscoverSeriesDescription"]"
+                               EmptyMessage="@Localizer["NoUnstartedSeries"]"
+                               Items="unstartedSeries"
+                               CardFactory="ToUserVolumeCard"
+                               BadgeColor="Color.Primary"
+                               ShowTitle="false"
+                               OnCardClick="OpenVolumeModal" />
+
+        <RecommendationSection TItem="VolumeRecommendation"
+                               Title="@Localizer["NewVolumesInYourSeries"]"
+                               Description="@Localizer["PickUpWhereYouLeftOff"]"
+                               EmptyMessage="@Localizer["NoNewVolumesInYourSeries"]"
+                               Items="nextVolumes"
+                               CardFactory="ToUserVolumeCard"
+                               BadgeTextSelector="@(recommendation => GetBadgeLabel(recommendation.MoreVolumes))"
+                               BadgeColor="Color.Info"
+                               OnCardClick="OpenVolumeModal" />
+
+        <RecommendationSection TItem="VolumeRecommendation"
+                               Title="@Localizer["ContinueYourSeries"]"
+                               Description="@Localizer["ContinueYourSeriesDescription"]"
+                               EmptyMessage="@Localizer["NoMissingVolumes"]"
+                               Items="missingVolumes"
+                               CardFactory="ToUserVolumeCard"
+                               BadgeTextSelector="@(recommendation => GetBadgeLabel(recommendation.AvailableToPurchaseCount))"
+                               BadgeColor="Color.Warning"
+                               OnCardClick="OpenVolumeModal" />
     }
 </MudStack>
 
@@ -125,12 +90,6 @@
         max-width: 1200px;
         margin: 0 auto;
         padding: 8px 0 24px;
-    }
-
-    .recommendation-section {
-        border: 1px solid color-mix(in srgb, var(--mud-palette-primary) 12%, var(--mud-palette-divider));
-        border-radius: 16px;
-        background: color-mix(in srgb, var(--mud-palette-surface) 96%, var(--mud-palette-primary) 4%);
     }
 
     .recommendation-card {
@@ -161,6 +120,8 @@
     private const int DiscoveryCount = 6;
 
     private List<SeriesRecommendation> unstartedSeries = [];
+    private List<VolumeRecommendation> plannedVolumes = [];
+    private List<VolumeRecommendation> currentlyReadingVolumes = [];
     private List<VolumeRecommendation> nextVolumes = [];
     private List<VolumeRecommendation> missingVolumes = [];
     private bool isLoading = true;
@@ -194,6 +155,20 @@
                 .Where(progress => progress.HasStartedReading)
                 .Select(progress => progress.SeriesId)
                 .ToHashSet();
+
+            currentlyReadingVolumes = series
+                .SelectMany(item => item.Volumes
+                    .Where(volume => progressByVolume.TryGetValue(volume.Id, out var progress)
+                        && progress.IsCurrentlyReading)
+                    .Select(volume => new VolumeRecommendation(item.Title, volume)))
+                .ToList();
+
+            plannedVolumes = series
+                .SelectMany(item => item.Volumes
+                    .Where(volume => progressByVolume.TryGetValue(volume.Id, out var progress)
+                        && progress.IsPlanned)
+                    .Select(volume => new VolumeRecommendation(item.Title, volume)))
+                .ToList();
 
             unstartedSeries = series
                 .Where(item => !startedSeriesIds.Contains(item.Id))
@@ -249,19 +224,22 @@
                 continue;
             }
 
-            var eligibleNextVolumes = indexedVolumes
-                .Where(entry => entry.Volume.Number > 1
-                    && entry.Progress is { IsOwned: true, HasStartedReading: false }
-                    && indexedVolumes.Any(previous => previous.Volume.Number == entry.Volume.Number - 1
-                        && previous.Progress?.IsCompleted == true))
-                .ToList();
-
-            for (var index = 0; index < eligibleNextVolumes.Count; index++)
+            if (!indexedVolumes.Any(entry => entry.Progress?.IsCurrentlyReading == true))
             {
-                var recommendation = eligibleNextVolumes[index];
-                var moreVolumes = indexedVolumes.Count(entry => entry.Index > recommendation.Index
-                    && entry.Progress is { IsOwned: true, HasStartedReading: false });
-                nextVolumes.Add(new VolumeRecommendation(item.Title, recommendation.Volume, moreVolumes));
+                var eligibleNextVolumes = indexedVolumes
+                    .Where(entry => entry.Volume.Number > 1
+                        && entry.Progress is { IsOwned: true, HasStartedReading: false }
+                        && indexedVolumes.Any(previous => previous.Volume.Number == entry.Volume.Number - 1
+                            && previous.Progress?.IsCompleted == true))
+                    .ToList();
+
+                for (var index = 0; index < eligibleNextVolumes.Count; index++)
+                {
+                    var recommendation = eligibleNextVolumes[index];
+                    var moreVolumes = indexedVolumes.Count(entry => entry.Index > recommendation.Index
+                        && entry.Progress is { IsOwned: true, HasStartedReading: false });
+                    nextVolumes.Add(new VolumeRecommendation(item.Title, recommendation.Volume, moreVolumes));
+                }
             }
 
             var furthestProgressIndex = indexedVolumes

@@ -229,7 +229,7 @@
     {
         get
         {
-            var ratings = volumes.Where(volume => volume.UserRating.HasValue).Select(volume => volume.UserRating!.Value).ToArray();
+            var ratings = volumes.Where(volume => volume.UserRating.HasValue  && volume.UserRating.Value > 0).Select(volume => volume.UserRating!.Value).ToArray();
             return ratings.Length == 0 ? null : ratings.Average();
         }
     }

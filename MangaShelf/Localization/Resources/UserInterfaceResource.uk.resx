@@ -264,6 +264,24 @@
   <data name="NoUnstartedSeries" xml:space="preserve">
     <value>Наразі немає опублікованих серій для рекомендації.</value>
   </data>
+  <data name="PickUpWhereYouLeftOff" xml:space="preserve">
+    <value>Читайте продовження вже знайомих історій</value>
+  </data>
+  <data name="ContinueReading" xml:space="preserve">
+    <value>Продовжити там, де зупинились</value>
+  </data>
+  <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
+    <value>Зараз у вас немає томів зі статусом «Читаю».</value>
+  </data>
+  <data name="PlannedVolumes" xml:space="preserve">
+    <value>Заплановані томи</value>
+  </data>
+  <data name="PlannedVolumesDescription" xml:space="preserve">
+    <value>Томи, які ви позначили для читання пізніше.</value>
+  </data>
+  <data name="NoPlannedVolumes" xml:space="preserve">
+    <value>У вас немає запланованих томів.</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Переглянути серію</value>
   </data>
@@ -573,6 +591,39 @@
   <data name="SeriesType" xml:space="preserve">
     <value>Тип</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Невідомо</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Манґа</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Манхва</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Маньхуа</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>Ранобе</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>Графічний роман</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Комікс</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Артбук</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Кулінарна книга</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Книга</value>
+  </data>
   <data name="ShowPreviewOverlay" xml:space="preserve">
     <value>Показати накладання прев'ю</value>
   </data>
@@ -614,6 +665,12 @@
   </data>
   <data name="VolumeType" xml:space="preserve">
     <value>Тип тому</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>Фізичний</value>
+  </data>
+  <data name="Digital" xml:space="preserve">
+    <value>Цифровий</value>
   </data>
   <data name="LengthError" xml:space="preserve">
     <value>Поле {0} Повинно бути від {2} до {1} символів.</value>
@@ -735,6 +792,24 @@
   <data name="PendingApproval" xml:space="preserve">
     <value>Адміністратор перевірить пропозицію перед додаванням до каталогу.</value>
   </data>
+  <data name="SubmitVolumeDetails" xml:space="preserve">
+    <value>Ввести дані тому</value>
+  </data>
+  <data name="SubmitVolumeUrl" xml:space="preserve">
+    <value>Надіслати посилання на том</value>
+  </data>
+  <data name="VolumeUrl" xml:space="preserve">
+    <value>Посилання на том</value>
+  </data>
+  <data name="UrlSubmissionInfo" xml:space="preserve">
+    <value>Посилання підтримуваних видавництв буде передано парсеру. Інші посилання надійдуть адміністраторам на перевірку.</value>
+  </data>
+  <data name="UrlParserJobCreated" xml:space="preserve">
+    <value>Посилання передано відповідному парсеру.</value>
+  </data>
+  <data name="UrlSubmittedForReview" xml:space="preserve">
+    <value>Для цього посилання не знайдено парсер. Його надіслано адміністраторам на перевірку.</value>
+  </data>
   <data name="SubmissionSent" xml:space="preserve">
     <value>Том надіслано на затвердження адміністратору.</value>
   </data>
@@ -776,6 +851,12 @@
   </data>
   <data name="NoPendingSubmissions" xml:space="preserve">
     <value>Немає пропозицій, що очікують на перевірку.</value>
+  </data>
+  <data name="ParserUrlProposals" xml:space="preserve">
+    <value>Непідтримувані посилання</value>
+  </data>
+  <data name="UrlProposalRejected" xml:space="preserve">
+    <value>Пропозицію посилання відхилено.</value>
   </data>
   <data name="SubmittedBy" xml:space="preserve">
     <value>Автор пропозиції</value>

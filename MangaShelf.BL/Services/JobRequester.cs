@@ -1,4 +1,5 @@
 using MangaShelf.BL.Contracts;
+using MangaShelf.DAL.System.Models;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MangaShelf.BL.Services;
@@ -9,29 +10,6 @@ public class JobRequester : IJobRequester
     public JobRequester(IServiceProvider serviceProvider)
     {
         _serviceProvider = serviceProvider;
-    }
-
-    /// <summary>
-    /// Run parser for one url
-    /// </summary>
-    /// <param name="url"></param>
-    /// <param name="token"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    public async Task<Guid> CreateSingleJob(string url, CancellationToken token = default)
-    {
-        using var scope = _serviceProvider.CreateScope();
-        var factory = scope.ServiceProvider.GetRequiredService<IParserFactory>();
-        var parser = factory.GetParsers().SingleOrDefault(p => p.CanParse(url));
-        if (parser == null)
-        {
-            throw new InvalidOperationException($"Url {url} does not supported");
-        }
-
-        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
-        var jobId = await parserService.CreateSingleJob(parser.ParserName, url, token);
-
-        return jobId;
     }
 
     /// <summary>
@@ -56,5 +34,37 @@ public class JobRequester : IJobRequester
         var scope = _serviceProvider.CreateScope();
         var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
         await parserService.CancelJob(jobId, token);
+    }
+
+    public async Task<Guid> CreateJob(string url, CancellationToken token = default)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
+
+        var factory = scope.ServiceProvider.GetRequiredService<IParserFactory>();
+        var parser = factory.GetParserForUrl(url);
+
+        switch (parser)
+        {
+            case ICollectionParser collectionParser:
+                return await parserService.CreateCollectionJob(collectionParser.ParserName, url, token);
+            case IPublisherParser publisherParser:
+                return await parserService.CreateSingleJob(publisherParser.ParserName, url, token);
+            default:
+                throw new InvalidOperationException($"Url {url} does not supported");
+        }
+    }
+
+    public async Task<Guid> RetryJob(string parserName, ParserRunType runType, string url, CancellationToken token = default)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
+
+        return runType switch
+        {
+            ParserRunType.SingleUrl => await parserService.CreateSingleJob(parserName, url, token),
+            ParserRunType.Collection => await parserService.CreateCollectionJob(parserName, url, token),
+            _ => throw new InvalidOperationException($"Parser run type {runType} cannot be retried with a URL")
+        };
     }
 }

@@ -23,6 +23,7 @@ public class MangaDbContext : DbContext
     public DbSet<VolumeGroup> VolumeGroups { get; set; }
     public DbSet<Volume> Volumes { get; set; }
     public DbSet<VolumeSubmission> VolumeSubmissions { get; set; }
+    public DbSet<ParserUrlProposal> ParserUrlProposals { get; set; }
     public DbSet<VolumeHistory> VolumeHistory { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Ownership> Ownerships { get; set; }
@@ -107,6 +108,9 @@ public class MangaDbContext : DbContext
 
         modelBuilder.Entity<VolumeSubmission>()
             .HasIndex(v => v.Status);
+
+        modelBuilder.Entity<ParserUrlProposal>()
+            .HasIndex(x => x.Status);
 
         modelBuilder.Entity<Likes>()
             .HasIndex(l => new { l.UserId, l.VolumeId }).IsUnique();

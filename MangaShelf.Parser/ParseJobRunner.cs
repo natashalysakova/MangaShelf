@@ -182,7 +182,7 @@ internal class ParseJobRunner : IParseJobRunner, IDisposable
         _logger.LogInformation("Found {ParserCount} parsers", parsers.Count());
 
         var jobManagerService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
-        await jobManagerService.InitializeParsers(parsers.Select(x => x.ParserName), token);
+        await jobManagerService.InitializeParsers(parsers, token);
     }
 }
 

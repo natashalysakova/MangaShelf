@@ -1,3 +1,4 @@
+using MangaShelf.BL.Contracts;
 using MangaShelf.BL.Dto;
 using MangaShelf.BL.Services;
 using MangaShelf.Common.Interfaces;
@@ -18,6 +19,8 @@ public class VolumeSubmissionServiceTests : IDisposable
     private readonly TestDbContextFactory _factory;
     private readonly VolumeSubmissionService _service;
     private readonly Mock<IImageFlow> _imageFlow = new();
+    private readonly Mock<IParserFactory> _parserFactory = new();
+    private readonly Mock<IJobRequester> _jobRequester = new();
 
     public VolumeSubmissionServiceTests()
     {
@@ -30,7 +33,54 @@ public class VolumeSubmissionServiceTests : IDisposable
                 CroppedImage = "images/series/submission/cover_crop.jpg",
                 SmallImage = "images/small/cover_crop.jpg"
             });
-        _service = new VolumeSubmissionService(_factory, _imageFlow.Object);
+        _service = new VolumeSubmissionService(_factory, _imageFlow.Object, _parserFactory.Object, _jobRequester.Object);
+    }
+
+    [Fact]
+    public async Task SubmitUrlAsync_SupportedUrl_CreatesParserJobWithoutSavingProposal()
+    {
+        const string url = "https://publisher.test/catalog/volume-1";
+        var parser = new Mock<IPublisherParser>();
+        _parserFactory.Setup(x => x.GetParserForUrl(url)).Returns(parser.Object);
+        _jobRequester.Setup(x => x.CreateJob(url, Token)).ReturnsAsync(Guid.NewGuid());
+
+        var outcome = await _service.SubmitUrlAsync(url, "submitter-id", Token);
+
+        Assert.Equal(UrlSubmissionOutcome.ParserJobCreated, outcome);
+        _jobRequester.Verify(x => x.CreateJob(url, Token), Times.Once);
+        await using var resultContext = CreateContext();
+        Assert.Empty(await resultContext.ParserUrlProposals.ToListAsync(Token));
+    }
+
+    [Fact]
+    public async Task SubmitUrlAsync_UnsupportedUrl_SavesPendingAdminProposal()
+    {
+        const string url = "https://other-publisher.test/volume-1";
+
+        var outcome = await _service.SubmitUrlAsync(url, "submitter-id", Token);
+
+        Assert.Equal(UrlSubmissionOutcome.AdminReviewPending, outcome);
+        _jobRequester.Verify(x => x.CreateJob(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        await using var resultContext = CreateContext();
+        var proposal = await resultContext.ParserUrlProposals.SingleAsync(Token);
+        Assert.Equal(url, proposal.Url);
+        Assert.Equal("submitter-id", proposal.SubmittedByIdentityUserId);
+        Assert.Equal(ParserUrlProposalStatus.Pending, proposal.Status);
+    }
+
+    [Fact]
+    public async Task RejectUrlProposalAsync_MarksProposalRejectedAndRemovesItFromPendingList()
+    {
+        await _service.SubmitUrlAsync("https://other-publisher.test/volume-1", "submitter-id", Token);
+        var proposal = Assert.Single(await _service.GetPendingUrlProposalsAsync(Token));
+
+        await _service.RejectUrlProposalAsync(proposal.Id, "admin-id", Token);
+
+        Assert.Empty(await _service.GetPendingUrlProposalsAsync(Token));
+        await using var resultContext = CreateContext();
+        var savedProposal = await resultContext.ParserUrlProposals.SingleAsync(Token);
+        Assert.Equal(ParserUrlProposalStatus.Rejected, savedProposal.Status);
+        Assert.Equal("admin-id", savedProposal.ReviewedByIdentityUserId);
     }
 
     [Fact]

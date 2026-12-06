@@ -264,6 +264,24 @@
   <data name="NoUnstartedSeries" xml:space="preserve">
     <value>There are no unstarted published series to suggest right now.</value>
   </data>
+  <data name="PickUpWhereYouLeftOff" xml:space="preserve">
+    <value>Continue stories you already know</value>
+  </data>
+  <data name="ContinueReading" xml:space="preserve">
+    <value>Continue where you left off</value>
+  </data>
+  <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
+    <value>You are not currently reading any volumes.</value>
+  </data>
+  <data name="PlannedVolumes" xml:space="preserve">
+    <value>Planned volumes</value>
+  </data>
+  <data name="PlannedVolumesDescription" xml:space="preserve">
+    <value>Volumes you have marked to read later.</value>
+  </data>
+  <data name="NoPlannedVolumes" xml:space="preserve">
+    <value>You have no planned volumes.</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Explore this series</value>
   </data>
@@ -573,6 +591,39 @@
   <data name="SeriesType" xml:space="preserve">
     <value>SeriesType</value>
   </data>
+  <data name="Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Manga</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Manhwa</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Manhua</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>LightNovel</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>GraphicNovel</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Comic</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Artbook</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Cookbook</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
   <data name="ShowPreviewOverlay" xml:space="preserve">
     <value>ShowPreviewOverlay</value>
   </data>
@@ -614,6 +665,12 @@
   </data>
   <data name="VolumeType" xml:space="preserve">
     <value>VolumeType</value>
+  </data>
+  <data name="Physical" xml:space="preserve">
+    <value>Physical</value>
+  </data>
+  <data name="Digital" xml:space="preserve">
+    <value>Digital</value>
   </data>
   <data name="LengthError" xml:space="preserve">
     <value>The {0} must be at least {2} and at max {1} characters long.</value>
@@ -735,6 +792,24 @@
   <data name="PendingApproval" xml:space="preserve">
     <value>Your submission will be reviewed by an administrator before it is added to the catalog.</value>
   </data>
+  <data name="SubmitVolumeDetails" xml:space="preserve">
+    <value>Enter volume details</value>
+  </data>
+  <data name="SubmitVolumeUrl" xml:space="preserve">
+    <value>Submit a volume URL</value>
+  </data>
+  <data name="VolumeUrl" xml:space="preserve">
+    <value>Volume URL</value>
+  </data>
+  <data name="UrlSubmissionInfo" xml:space="preserve">
+    <value>Supported publisher URLs are sent to a parser. Other URLs are sent to administrators for review.</value>
+  </data>
+  <data name="UrlParserJobCreated" xml:space="preserve">
+    <value>The URL was sent to the matching parser.</value>
+  </data>
+  <data name="UrlSubmittedForReview" xml:space="preserve">
+    <value>No parser matched the URL. It was sent to administrators for review.</value>
+  </data>
   <data name="SubmissionSent" xml:space="preserve">
     <value>Volume submitted for administrator approval.</value>
   </data>
@@ -776,6 +851,12 @@
   </data>
   <data name="NoPendingSubmissions" xml:space="preserve">
     <value>There are no pending submissions.</value>
+  </data>
+  <data name="ParserUrlProposals" xml:space="preserve">
+    <value>Unsupported URL proposals</value>
+  </data>
+  <data name="UrlProposalRejected" xml:space="preserve">
+    <value>URL proposal rejected.</value>
   </data>
   <data name="SubmittedBy" xml:space="preserve">
     <value>Submitted by</value>

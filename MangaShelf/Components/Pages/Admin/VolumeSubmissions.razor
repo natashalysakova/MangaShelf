@@ -13,13 +13,39 @@
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
 }
-else if (_submissions.Count == 0)
+else if (_submissions.Count == 0 && _urlProposals.Count == 0)
 {
     <MudAlert Severity="Severity.Info">@Localizer["NoPendingSubmissions"]</MudAlert>
 }
 else
 {
     <MudStack Spacing="3">
+        @if (_urlProposals.Count > 0)
+        {
+            <MudText Typo="Typo.h5">@Localizer["ParserUrlProposals"]</MudText>
+            @foreach (var proposal in _urlProposals)
+            {
+                <MudPaper Class="pa-4" Elevation="1">
+                    <MudStack Spacing="2">
+                        <MudLink Href="@proposal.Url" Target="_blank">@proposal.Url</MudLink>
+                        <MudText Typo="Typo.caption">
+                            @Localizer["SubmittedBy"]: @proposal.SubmittedByIdentityUserId |
+                            @proposal.SubmittedAt.ToLocalTime().ToString("g")
+                        </MudText>
+                        <MudButton Color="Color.Error" Variant="Variant.Outlined"
+                                   Disabled="@(_processingProposalId == proposal.Id)"
+                                   OnClick="@(() => RejectProposalAsync(proposal))">
+                            @Localizer["Reject"]
+                        </MudButton>
+                    </MudStack>
+                </MudPaper>
+            }
+        }
+
+        @if (_submissions.Count > 0)
+        {
+            <MudText Typo="Typo.h5">@Localizer["VolumeSubmissions"]</MudText>
+        }
         @foreach (var submission in _submissions)
         {
             <MudPaper Class="pa-4" Elevation="1">
@@ -72,8 +98,10 @@ else
 
 @code {
     private List<VolumeSubmissionDto> _submissions = [];
+    private List<ParserUrlProposalDto> _urlProposals = [];
     private string? _reviewComment;
     private Guid? _processingSubmissionId;
+    private Guid? _processingProposalId;
     private bool _loading = true;
 
     protected override async Task OnInitializedAsync() => await LoadSubmissionsAsync();
@@ -84,6 +112,7 @@ else
         try
         {
             _submissions = (await SubmissionService.GetPendingAsync()).ToList();
+            _urlProposals = (await SubmissionService.GetPendingUrlProposalsAsync()).ToList();
         }
         catch (Exception ex)
         {
@@ -92,6 +121,37 @@ else
         finally
         {
             _loading = false;
+        }
+    }
+
+    private async Task RejectProposalAsync(ParserUrlProposalDto proposal)
+    {
+        if (_processingProposalId.HasValue)
+        {
+            return;
+        }
+
+        _processingProposalId = proposal.Id;
+        try
+        {
+            var user = (await AuthStateProvider.GetAuthenticationStateAsync()).User;
+            var reviewerId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrWhiteSpace(reviewerId))
+            {
+                throw new InvalidOperationException("A signed-in administrator is required.");
+            }
+
+            await SubmissionService.RejectUrlProposalAsync(proposal.Id, reviewerId);
+            Snackbar.Add(Localizer["UrlProposalRejected"], Severity.Info);
+            await LoadSubmissionsAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _processingProposalId = null;
         }
     }
 

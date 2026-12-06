@@ -89,13 +89,16 @@ public class MalopusParser : BaseParser
         return null;
     }
 
-    private DateTimeOffset? GetDateFromText(string date)
+    public static DateTimeOffset? GetDateFromText(string date)
     {
         int day;
         int month;
         int year;
 
-        var splitted = date.Replace("&nbsp;", " ").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var splitted = date
+            .Replace("&nbsp;", " ")
+            .Replace("-", " ")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
       if (splitted.Length == 2 || splitted.Length == 3)
         {
@@ -113,10 +116,26 @@ public class MalopusParser : BaseParser
             return new DateTimeOffset(dateTime, localTz.GetUtcOffset(dateTime));
         }
 
+        if (splitted.Length == 4)
+        {
+            month = LookupList.Single(x => x.season == splitted[1]).month;
+            year = GetYear(splitted[2]);
+            day = DateTime.DaysInMonth(year, month);
+
+            if (year == DateTime.Now.Year && month == 2 && month < DateTime.Now.Month)
+            {
+                month = 12; // fallback for winter. If year is current and month in past then it's till december current year
+            }
+            var localTz = TimeZoneInfo.Local;
+            var dateTime = new DateTime(year, month, day);
+
+            return new DateTimeOffset(dateTime, localTz.GetUtcOffset(dateTime));
+        }
+
         return null;
     }
 
-    private int GetYear(string year)
+    private static int GetYear(string year)
     {
         if (year.Contains('–'))
         {
@@ -133,7 +152,7 @@ public class MalopusParser : BaseParser
         return int.Parse(year);
     }
 
-    private (string season, int month)[] LookupList = [
+    private static (string season, int month)[] LookupList = [
         ("осінь", 11),
         ("літо", 8),
         ("зима", 2),
@@ -205,7 +224,7 @@ public class MalopusParser : BaseParser
 
     string[] lookupArray = [". Том ", "! Том ", "? Том ", ". Омнібус ", "! Омнібус ", "? Омнібус "];
 
-    public MalopusParser(ILogger<MalopusParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Malopus)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
+    public MalopusParser(ILogger<MalopusParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Advanced)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
     {
     }
 

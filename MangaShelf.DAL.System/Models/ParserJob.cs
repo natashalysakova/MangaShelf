@@ -42,5 +42,7 @@ public class VolumeReference : IEntity
 public enum ParserRunType
 {
     SingleUrl,
-    FullSite
+    FullSite,
+
+    Collection,
 }

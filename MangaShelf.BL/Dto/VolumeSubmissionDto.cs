@@ -25,7 +25,7 @@ public class VolumeSubmissionRequestDto
     public bool IsPreorder { get; set; }
     public DateTimeOffset? PreorderStart { get; set; }
     public DateTimeOffset ReleaseDate { get; set; }
-    public VolumeType Type { get; set; } = VolumeType.Physical;
+    public VolumeType Type { get; set; } = VolumeType.NotSpecified;
     public bool SingleIssue { get; set; }
     public string? CoverImageUrl { get; set; }
 }

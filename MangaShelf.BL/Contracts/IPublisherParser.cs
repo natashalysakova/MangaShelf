@@ -1,11 +1,10 @@
 ﻿namespace MangaShelf.BL.Contracts;
 
-public interface IPublisherParser
+public interface IPublisherParser : IParser
 {
     Task<ParsedInfo> Parse(string url, CancellationToken token = default);
     string GetPageUrl(int page);
     Task<IEnumerable<string>> GetVolumesUrls(string url, CancellationToken token = default);
-    bool CanParse(string url);
     string BaseUrl { get; }
 
     string CatalogUrl { get; }
@@ -15,5 +14,5 @@ public interface IPublisherParser
 
     bool IsRunning { get; }
 
-    public string ParserName { get; }
+    public bool SupportsCrawling { get; }
 }

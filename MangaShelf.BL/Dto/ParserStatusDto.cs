@@ -16,4 +16,6 @@ public class ParserStatusDto
     public DateTimeOffset NextRun { get; set; }
 
     public Guid? RunningJobId { get; set; }
+
+    public bool CanBeRun { get; set; }
 }

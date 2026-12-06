@@ -86,7 +86,7 @@
                                        Variant="Variant.Outlined" FullWidth="true" For="@(() => Volume!.Type)">
                                 @foreach (var volumeType in Enum.GetValues<VolumeType>())
                                 {
-                                    <MudSelectItem Value="@volumeType">@Localizer[volumeType]</MudSelectItem>
+                                    <MudSelectItem Value="@volumeType">@(volumeType == VolumeType.NotSpecified ? Localizer["All"] : Localizer[volumeType])</MudSelectItem>
                                 }
                             </MudSelect>
                             <MudNumericField T="int" @bind-Value="Volume.AgeRestriction"
