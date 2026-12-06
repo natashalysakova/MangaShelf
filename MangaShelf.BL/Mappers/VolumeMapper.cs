@@ -12,6 +12,7 @@ public static partial class VolumeMapper
 {
     [MapPropertyFromSource(nameof(CardVolumeDto.SeriesName), Use = nameof(MapSeriesName))]
     [MapPropertyFromSource(nameof(CardVolumeDto.VolumeGroupId), Use = nameof(MapVolumeGroupId))]
+    [MapPropertyFromSource(nameof(CardVolumeDto.Number), Use = nameof(MapVolumeNumber))]
     [MapProperty(nameof(Volume.ReleaseDate), nameof(CardVolumeDto.ReleaseDate), Use = nameof(MapDateTimeOffsetToString))]
     public static partial CardVolumeDto ToDto(this Volume volume);
 
@@ -19,6 +20,7 @@ public static partial class VolumeMapper
     private static string? MapDateTimeOffsetToString(DateTimeOffset source) => source.ToLocalTime().ToString("dd.MM.yyyy");
     private static string? MapSeriesName(Volume volume) => volume.VolumeGroup?.Series?.Title;
     private static Guid MapVolumeGroupId(Volume volume) => volume.VolumeGroupId;
+    private static int MapVolumeNumber(Volume volume) => volume.VolumeGroup?.Number ?? 0;
     private static DateTime? MapNullableDateTimeOffsetToLocalDateTime(DateTimeOffset? source) => source?.LocalDateTime ?? null;
     private static DateTime? MapDateTimeOffsetToLocalDateTime(DateTimeOffset source) => source.LocalDateTime;
     private static Guid MapSeriesId(Volume volume) => volume.VolumeGroup?.SeriesId ?? Guid.Empty;
