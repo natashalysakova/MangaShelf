@@ -199,18 +199,14 @@ public class VolumeService(
     {
         using var context = dbContextFactory.CreateDbContext();
 
-        var groupId = await context.Volumes
+        var groupId = context.Volumes
             .Where(volume => volume.Id == volumeId)
-            .Select(volume => (Guid?)volume.VolumeGroupId)
-            .FirstOrDefaultAsync(token);
-
-        if (groupId is null)
-            return [];
+            .Select(volume => (Guid?)volume.VolumeGroupId);
 
         var variants = context.Volumes
             .Include(volume => volume.VolumeGroup)
                 .ThenInclude(group => group!.Series)
-            .Where(volume => volume.VolumeGroupId == groupId.Value
+            .Where(volume => (Guid?)volume.VolumeGroupId == groupId.FirstOrDefault()
                 && volume.Id != volumeId
                 && volume.IsPublishedOnSite)
             .OrderBy(volume => volume.Title);
@@ -518,22 +514,21 @@ public class VolumeService(
     {
         using var context = dbContextFactory.CreateDbContext();
 
-        var volume = await context.Volumes
-            .Include(v => v.Likes)
-            .Include(v => v.Owners)
-            .Include(v => v.Readers)
-            .FirstOrDefaultAsync(v => v.Id == volumeId);
+        var stats = await context.Volumes
+            .Where(v => v.Id == volumeId)
+            .Select(v => new VolumeStatsDto
+            {
+                OwnersCount = v.Owners.Count(x => x.Status == VolumeStatus.Own) - v.Owners.Count(x => x.Status == VolumeStatus.Gone),
+                PreordersCount = v.Owners.Count(o => o.Status == VolumeStatus.Preorder),
+                WishlistsCount = v.Owners.Count(o => o.Status == VolumeStatus.Wishlist),
+                ReadersCount = v.Readers.Count(x => x.Status == ReadingStatus.Reading),
+                CompletedCount = v.Readers.Count(r => r.Status == ReadingStatus.Completed),
+                LikesCount = v.Likes.Count(r => r.Status == LikeStatus.Liked),
+                AvgRating = v.AvgRating
+            })
+            .FirstOrDefaultAsync(token);
 
-        return new VolumeStatsDto
-        {
-            OwnersCount = volume.Owners.Count(x => x.Status is VolumeStatus.Own) - volume.Owners.Count(x => x.Status is VolumeStatus.Gone),
-            PreordersCount = volume.Owners.Count(o => o.Status is VolumeStatus.Preorder),
-            WishlistsCount = volume.Owners.Count(o => o.Status is VolumeStatus.Wishlist),
-            ReadersCount = volume.Readers.Count(x => x.Status is ReadingStatus.Reading),
-            CompletedCount = volume.Readers.Count(r => r.Status is ReadingStatus.Completed),
-            LikesCount = volume.Likes.Count(r => r.Status is LikeStatus.Liked),
-            AvgRating = volume.AvgRating
-        };
+        return stats ?? throw new InvalidOperationException($"Volume {volumeId} not found.");
     }
 
     public async Task<(UserVolumeStatusDto, VolumeStatsDto)> RemoveOwnershipAsync(Guid ownershipId, CancellationToken token = default)

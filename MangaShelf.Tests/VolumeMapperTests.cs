@@ -70,7 +70,9 @@ public class VolumeMapperTests
             ReleaseDate = DateTimeOffset.UtcNow
         };
 
-        Assert.Equal(expectedDetailNumber, volume.ToFullDto().Number);
+        var detail = volume.ToFullDto();
+        Assert.Equal(expectedDetailNumber, detail.Number);
+        Assert.Equal(group.Id, detail.VolumeGroupId);
         Assert.Equal(groupNumber, volume.ToEditDto().Number);
     }
 }

@@ -4,14 +4,113 @@ using MangaShelf.Common.Interfaces;
 using MangaShelf.DAL;
 using MangaShelf.DAL.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Moq;
+using System.Data.Common;
 using Xunit;
 
 namespace MangaShelf.Tests;
 
 public class VolumeServiceTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PageQueries_TranslateToSingleMySqlCommand(bool statsQuery)
+    {
+        var interceptor = new CaptureCommandInterceptor();
+        var options = new DbContextOptionsBuilder<MangaDbContext>()
+            .UseMySql("Server=localhost;Database=unused;User ID=unused", ServerVersion.Parse("8.0"))
+            .AddInterceptors(new SuppressConnectionInterceptor(), interceptor)
+            .Options;
+        var service = new VolumeService(
+            Mock.Of<ILogger<VolumeService>>(), new TestDbContextFactory(options), Mock.Of<IImageManager>());
+
+        await Assert.ThrowsAsync<QueryCapturedException>(async () =>
+        {
+            if (statsQuery)
+                await service.GetVolumeStats(Guid.NewGuid());
+            else
+                await service.GetVolumeVariants(Guid.NewGuid());
+        });
+
+        var sql = Assert.Single(interceptor.Commands);
+        if (statsQuery)
+        {
+            Assert.Contains("COUNT(", sql, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("JOIN `Ownership`", sql, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("JOIN `Reading`", sql, StringComparison.OrdinalIgnoreCase);
+        }
+        else
+        {
+            Assert.Contains("SELECT", sql, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("VolumeGroupId", sql, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("IsPublishedOnSite", sql, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    [Fact]
+    public async Task GetVolumeStats_CountsOnlyMatchingNonDeletedRecords()
+    {
+        var options = new DbContextOptionsBuilder<MangaDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var factory = new TestDbContextFactory(options);
+        var series = new Series { Id = Guid.NewGuid(), Title = "Stats Series" };
+        var group = new VolumeGroup { Id = Guid.NewGuid(), SeriesId = series.Id, Series = series };
+        var volume = CreateVolume(group, "Volume", true);
+        volume.AvgRating = 4.5;
+        volume.Owners = [
+            new Ownership { Status = VolumeStatus.Own },
+            new Ownership { Status = VolumeStatus.Own },
+            new Ownership { Status = VolumeStatus.Gone },
+            new Ownership { Status = VolumeStatus.Preorder },
+            new Ownership { Status = VolumeStatus.Wishlist },
+            new Ownership { Status = VolumeStatus.Own, IsDeleted = true }
+        ];
+        volume.Readers = [
+            new Reading { Status = ReadingStatus.Reading },
+            new Reading { Status = ReadingStatus.Completed },
+            new Reading { Status = ReadingStatus.OnHold }
+        ];
+        volume.Likes = [
+            new Likes { Status = LikeStatus.Liked },
+            new Likes { Status = LikeStatus.Disliked },
+            new Likes { Status = LikeStatus.Liked, IsDeleted = true }
+        ];
+
+        await using (var context = factory.CreateDbContext())
+        {
+            context.Volumes.Add(volume);
+            await context.SaveChangesAsync();
+        }
+
+        var service = new VolumeService(Mock.Of<ILogger<VolumeService>>(), factory, Mock.Of<IImageManager>());
+
+        var stats = await service.GetVolumeStats(volume.Id);
+
+        Assert.Equal(1, stats.OwnersCount);
+        Assert.Equal(1, stats.PreordersCount);
+        Assert.Equal(1, stats.WishlistsCount);
+        Assert.Equal(1, stats.ReadersCount);
+        Assert.Equal(1, stats.CompletedCount);
+        Assert.Equal(1, stats.LikesCount);
+        Assert.Equal(4.5, stats.AvgRating);
+    }
+
+    [Fact]
+    public async Task GetVolumeStats_WhenVolumeDoesNotExist_Throws()
+    {
+        var options = new DbContextOptionsBuilder<MangaDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var service = new VolumeService(
+            Mock.Of<ILogger<VolumeService>>(), new TestDbContextFactory(options), Mock.Of<IImageManager>());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetVolumeStats(Guid.NewGuid()));
+    }
+
     [Fact]
     public async Task GetVolumeVariants_ReturnsOnlyPublishedSiblingsFromSameGroup()
     {
@@ -269,5 +368,25 @@ public class VolumeServiceTests
             IsPublishedOnSite = isPublished,
             CreatedBy = "TestSystem"
         };
+    }
+
+    private sealed class QueryCapturedException : Exception;
+
+    private sealed class SuppressConnectionInterceptor : DbConnectionInterceptor
+    {
+        public override ValueTask<InterceptionResult> ConnectionOpeningAsync(
+            DbConnection connection, ConnectionEventData eventData, InterceptionResult result, CancellationToken cancellationToken = default)
+            => ValueTask.FromResult(InterceptionResult.Suppress());
+    }
+
+    private sealed class CaptureCommandInterceptor : DbCommandInterceptor
+    {
+        public List<string> Commands { get; } = [];
+
+        public override DbCommand CommandInitialized(CommandEndEventData eventData, DbCommand result)
+        {
+            Commands.Add(result.CommandText);
+            throw new QueryCapturedException();
+        }
     }
 }
