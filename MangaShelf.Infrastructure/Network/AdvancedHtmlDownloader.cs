@@ -25,26 +25,18 @@ public class AdvancedHtmlDownloader : IHtmlDownloader
     }
     public async Task<string> GetUrlHtml(string url, CancellationToken token = default)
     {
-        await using var browser = await Puppeteer.ConnectAsync(new ConnectOptions
+        Exception? lastException = null;
+        for (var retry = 0; retry < _options.MaxRetries; retry++)
         {
-            BrowserWSEndpoint= _browserWSEndpoint,
-            //Headless = true,
-            //ExecutablePath = executablePath,
-            //Args = new[]
-            //{
-            //    "--disable-gpu",
-            //    "--disable-dev-shm-usage",
-            //    "--disable-setuid-sandbox",
-            //    "--no-sandbox"
-            //},
-        });
+            token.ThrowIfCancellationRequested();
+            IBrowser? browser = null;
 
-        var maxretry = _options.MaxRetries;
-        int retry = 0;
-        do
-        {
             try
             {
+                browser = await Puppeteer.ConnectAsync(new ConnectOptions
+                {
+                    BrowserWSEndpoint = _browserWSEndpoint
+                });
                 await using var page = await browser.NewPageAsync();
                 await page.SetUserAgentAsync("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36");
                 await page.SetExtraHttpHeadersAsync(new Dictionary<string, string>
@@ -56,16 +48,23 @@ public class AdvancedHtmlDownloader : IHtmlDownloader
                 var content = await page.GetContentAsync();
                 return content;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!token.IsCancellationRequested)
             {
-                Console.WriteLine($"Error accessing {url}: {ex.Message}");
-                Console.WriteLine("retry");
-                retry += 1;
-                await Task.Delay(_options.DelayBetweenRetries, token);
-            }
-        } while (retry < maxretry);
+                lastException = ex;
+                _logger.LogWarning(ex, "Error accessing {Url}; attempt {Attempt} of {MaxRetries}", url, retry + 1, _options.MaxRetries);
 
-        throw new Exception("Cannot access website");
+                if (retry + 1 < _options.MaxRetries)
+                {
+                    await Task.Delay(_options.DelayBetweenRetries, token);
+                }
+            }
+            finally
+            {
+                browser?.Disconnect();
+            }
+        }
+
+        throw new Exception($"Cannot access website: {url}", lastException);
     }
 
     private string ResolveBrowserWSEndpoint(string endpoint)
