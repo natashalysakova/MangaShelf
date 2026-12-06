@@ -181,6 +181,10 @@
                             </MudStack>
                         </MudStack>
                         <MudStack Row="true" Spacing="2">
+                            <MudTextField Value="Volume.VolumeGroupId" Label="@Localizer["VolumeGroupId"]"
+                                          Variant="Variant.Outlined" FullWidth="true" ReadOnly="true" />
+                        </MudStack>
+                        <MudStack Row="true" Spacing="2">
                             <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center" Class="flex-grow-1">
                                 <MudTextField @bind-Value="Volume.SeriesId" Label="@Localizer["SeriesId"]"
                                               Variant="Variant.Outlined" FullWidth="true" Disabled="true"

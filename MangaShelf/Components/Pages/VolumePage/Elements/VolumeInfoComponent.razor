@@ -24,6 +24,9 @@
                       ReadOnly="true" Value="@Volume.ISBN">
         </MudTextField>
 
+        <MudTextField Variant="Variant.Filled" Label="@Localizer["VolumeType"]" ReadOnly="true"
+                      Value="@GetLocalizedVolumeType()"></MudTextField>
+
     </MudStack>
 
     <MudStack Row>
@@ -68,4 +71,19 @@
 @code {
     [Parameter, EditorRequired]
     public VolumeDto Volume { get; set; }
+
+    private string GetLocalizedVolumeType()
+    {
+        if (Volume.Type == VolumeType.NotSpecified)
+            return Localizer["NotSpecified"].Value;
+
+        var localizedTypes = Enum.GetValues<VolumeType>()
+            .Where(type => type != VolumeType.NotSpecified && Volume.Type.HasFlag(type))
+            .Select(type => Localizer[type].Value)
+            .ToArray();
+
+        return localizedTypes.Length == 0
+            ? Localizer["Unknown"].Value
+            : string.Join(", ", localizedTypes);
+    }
 }

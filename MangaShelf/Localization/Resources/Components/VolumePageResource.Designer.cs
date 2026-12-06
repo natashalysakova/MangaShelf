@@ -29,7 +29,7 @@ namespace MangaShelf.Localization.Resources.Components {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal VolumePageResource() {
+        public VolumePageResource() {
         }
         
         /// <summary>
@@ -115,6 +115,15 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Artbook.
+        /// </summary>
+        public static string Artbook {
+            get {
+                return ResourceManager.GetString("Artbook", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Author.
         /// </summary>
         public static string Author {
@@ -138,6 +147,15 @@ namespace MangaShelf.Localization.Resources.Components {
         public static string BackToList {
             get {
                 return ResourceManager.GetString("BackToList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Book.
+        /// </summary>
+        public static string Book {
+            get {
+                return ResourceManager.GetString("Book", resourceCulture);
             }
         }
         
@@ -205,6 +223,15 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Comic.
+        /// </summary>
+        public static string Comic {
+            get {
+                return ResourceManager.GetString("Comic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Completed.
         /// </summary>
         public static string Completed {
@@ -219,6 +246,15 @@ namespace MangaShelf.Localization.Resources.Components {
         public static string ConfirmDelivery {
             get {
                 return ResourceManager.GetString("ConfirmDelivery", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cookbook.
+        /// </summary>
+        public static string Cookbook {
+            get {
+                return ResourceManager.GetString("Cookbook", resourceCulture);
             }
         }
         
@@ -385,6 +421,15 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Full Page.
+        /// </summary>
+        public static string FullPage {
+            get {
+                return ResourceManager.GetString("FullPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Gone.
         /// </summary>
         public static string Gone {
@@ -399,6 +444,15 @@ namespace MangaShelf.Localization.Resources.Components {
         public static string GoToWebsite {
             get {
                 return ResourceManager.GetString("GoToWebsite", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Graphic Novel.
+        /// </summary>
+        public static string GraphicNovel {
+            get {
+                return ResourceManager.GetString("GraphicNovel", resourceCulture);
             }
         }
         
@@ -502,6 +556,15 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Light Novel.
+        /// </summary>
+        public static string LightNovel {
+            get {
+                return ResourceManager.GetString("LightNovel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Like.
         /// </summary>
         public static string Like {
@@ -543,6 +606,33 @@ namespace MangaShelf.Localization.Resources.Components {
         public static string LoginToSeeData {
             get {
                 return ResourceManager.GetString("LoginToSeeData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manga.
+        /// </summary>
+        public static string Manga {
+            get {
+                return ResourceManager.GetString("Manga", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manhua.
+        /// </summary>
+        public static string Manhua {
+            get {
+                return ResourceManager.GetString("Manhua", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manhwa.
+        /// </summary>
+        public static string Manhwa {
+            get {
+                return ResourceManager.GetString("Manhwa", resourceCulture);
             }
         }
         
@@ -610,6 +700,24 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Not Read.
+        /// </summary>
+        public static string NotRead {
+            get {
+                return ResourceManager.GetString("NotRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not specified.
+        /// </summary>
+        public static string NotSpecified {
+            get {
+                return ResourceManager.GetString("NotSpecified", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to One Shot.
         /// </summary>
         public static string OneShot {
@@ -655,6 +763,24 @@ namespace MangaShelf.Localization.Resources.Components {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Other.
+        /// </summary>
+        public static string Other {
+            get {
+                return ResourceManager.GetString("Other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Other Variants.
+        /// </summary>
+        public static string OtherVariants {
+            get {
+                return ResourceManager.GetString("OtherVariants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Own.
         /// </summary>
         public static string Own {
@@ -687,6 +813,15 @@ namespace MangaShelf.Localization.Resources.Components {
         public static string PlanToRead {
             get {
                 return ResourceManager.GetString("PlanToRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plan.
+        /// </summary>
+        public static string PlanToReadShort {
+            get {
+                return ResourceManager.GetString("PlanToReadShort", resourceCulture);
             }
         }
         
@@ -923,7 +1058,16 @@ namespace MangaShelf.Localization.Resources.Components {
                 return ResourceManager.GetString("SelectedFile", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select file.
+        /// </summary>
+        public static string SelectFile {
+            get {
+                return ResourceManager.GetString("SelectFile", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Select Image.
         /// </summary>

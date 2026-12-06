@@ -40,11 +40,9 @@ else if(Volumes == null)
         try
         {
             var result = await VolumeService.GetVolumesBySeriesId(Volume.Series.Id);
-            var variants = await VolumeService.GetVolumeVariants(Volume.Id);
-            var excludedVolumeIds = variants.Select(variant => variant.Id).Append(Volume.Id).ToHashSet();
 
             Volumes = result
-                .Where(volume => !excludedVolumeIds.Contains(volume.Id))
+                .Where(volume => volume.VolumeGroupId != Volume.VolumeGroupId)
                 .GroupBy(volume => volume.VolumeGroupId)
                 .Select(group => group
                     .OrderBy(volume => string.IsNullOrWhiteSpace(volume.Title) ? int.MaxValue : volume.Title.Length)

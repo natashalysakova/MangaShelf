@@ -222,6 +222,9 @@
   <data name="Digital" xml:space="preserve">
     <value>Цифровий</value>
   </data>
+  <data name="NotSpecified" xml:space="preserve">
+    <value>Не вказано</value>
+  </data>
   <data name="PlanToRead" xml:space="preserve">
     <value>Планую прочитати</value>
   </data>
@@ -266,6 +269,36 @@
   </data>
   <data name="Unknown" xml:space="preserve">
     <value>Невідомо</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Манґа</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Манхва</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Маньхуа</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>Ранобе</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>Графічний роман</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Комікс</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Артбук</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Кулінарна книга</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Книга</value>
   </data>
   <data name="Ongoing" xml:space="preserve">
     <value>Виходить</value>
@@ -509,6 +542,9 @@
   </data>
   <data name="SelectImage" xml:space="preserve">
     <value>Обрати зображення</value>
+  </data>
+  <data name="SelectFile" xml:space="preserve">
+    <value>Вибрати файл</value>
   </data>
   <data name="SelectedFile" xml:space="preserve">
     <value>Обрано файл</value>

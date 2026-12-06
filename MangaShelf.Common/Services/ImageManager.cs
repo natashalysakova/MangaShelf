@@ -5,8 +5,33 @@ namespace MangaShelf.Common.Interfaces;
 
 public class ImageManager : IImageManager
 {
-    private const string serverRoot = "wwwroot";
+    private static readonly string serverRoot = ResolveWebRoot();
     const string imageDir = "images";
+
+    /// <summary>
+    /// Resolves the web root that the web app serves images from.
+    /// 1. MANGASHELF_WEBROOT_PATH (set in containers, pointing at the shared volume's parent);
+    /// 2. when running locally from source, the web project's wwwroot found next to this service's project;
+    /// 3. "wwwroot" relative to the working directory (previous behaviour).
+    /// </summary>
+    private static string ResolveWebRoot()
+    {
+        var fromEnv = Environment.GetEnvironmentVariable("MANGASHELF_WEBROOT_PATH");
+        if (!string.IsNullOrWhiteSpace(fromEnv))
+            return fromEnv;
+
+        foreach (var start in new[] { Directory.GetCurrentDirectory(), AppContext.BaseDirectory })
+        {
+            for (var dir = new DirectoryInfo(start); dir != null; dir = dir.Parent)
+            {
+                var webProject = Path.Combine(dir.FullName, "MangaShelf");
+                if (File.Exists(Path.Combine(webProject, "MangaShelf.csproj")))
+                    return Path.Combine(webProject, "wwwroot");
+            }
+        }
+
+        return "wwwroot";
+    }
 
     private readonly ILogger<ImageManager> _logger;
 

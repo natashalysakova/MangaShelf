@@ -368,3 +368,6 @@ FodyWeavers.xsd
 .idea/
 .proxyai/
 .dotnet/
+MangaShelf/wwwroot/images/series/
+MangaShelf/wwwroot/images/small/
+

@@ -11,6 +11,8 @@ public class VolumeEditDto
     public Guid Id { get; set; }
     [ReadOnly(true)]
     public required string PublicId { get; set; }
+    [ReadOnly(true)]
+    public Guid VolumeGroupId { get; set; }
 
     [RequiredWhenNotAOneShot]
     public string? Title { get; set; }

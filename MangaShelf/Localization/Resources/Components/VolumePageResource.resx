@@ -222,6 +222,9 @@
   <data name="Digital" xml:space="preserve">
     <value>Digital</value>
   </data>
+  <data name="NotSpecified" xml:space="preserve">
+    <value>Not specified</value>
+  </data>
   <data name="PlanToRead" xml:space="preserve">
     <value>Plan to Read</value>
   </data>
@@ -266,6 +269,36 @@
   </data>
   <data name="Unknown" xml:space="preserve">
     <value>Unknown</value>
+  </data>
+  <data name="Manga" xml:space="preserve">
+    <value>Manga</value>
+  </data>
+  <data name="Manhwa" xml:space="preserve">
+    <value>Manhwa</value>
+  </data>
+  <data name="Manhua" xml:space="preserve">
+    <value>Manhua</value>
+  </data>
+  <data name="LightNovel" xml:space="preserve">
+    <value>Light Novel</value>
+  </data>
+  <data name="GraphicNovel" xml:space="preserve">
+    <value>Graphic Novel</value>
+  </data>
+  <data name="Comic" xml:space="preserve">
+    <value>Comic</value>
+  </data>
+  <data name="Artbook" xml:space="preserve">
+    <value>Artbook</value>
+  </data>
+  <data name="Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Cookbook" xml:space="preserve">
+    <value>Cookbook</value>
+  </data>
+  <data name="Book" xml:space="preserve">
+    <value>Book</value>
   </data>
   <data name="Ongoing" xml:space="preserve">
     <value>Ongoing</value>
@@ -491,6 +524,9 @@
   </data>
   <data name="SelectImage" xml:space="preserve">
     <value>Select Image</value>
+  </data>
+  <data name="SelectFile" xml:space="preserve">
+    <value>Select file</value>
   </data>
   <data name="SelectedFile" xml:space="preserve">
     <value>Selected file</value>

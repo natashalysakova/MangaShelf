@@ -46,8 +46,6 @@ public class SeriesService : ISeriesService
             .Include(s => s.Authors)
             .Include(s => s.Publisher)
             .Include(s => s.VolumeGroups)
-                .ThenInclude(g => g.Series)
-            .Include(s => s.VolumeGroups)
                 .ThenInclude(g => g.Variants)
             .Where(s =>
                 EF.Functions.Like(s.Title, $"%{normalizedSearchTerm}%") ||

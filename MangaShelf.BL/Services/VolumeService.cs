@@ -199,18 +199,14 @@ public class VolumeService(
     {
         using var context = dbContextFactory.CreateDbContext();
 
-        var groupId = await context.Volumes
+        var groupId = context.Volumes
             .Where(volume => volume.Id == volumeId)
-            .Select(volume => (Guid?)volume.VolumeGroupId)
-            .FirstOrDefaultAsync(token);
-
-        if (groupId is null)
-            return [];
+            .Select(volume => (Guid?)volume.VolumeGroupId);
 
         var variants = context.Volumes
             .Include(volume => volume.VolumeGroup)
                 .ThenInclude(group => group!.Series)
-            .Where(volume => volume.VolumeGroupId == groupId.Value
+            .Where(volume => (Guid?)volume.VolumeGroupId == groupId.FirstOrDefault()
                 && volume.Id != volumeId
                 && volume.IsPublishedOnSite)
             .OrderBy(volume => volume.Title);
@@ -262,6 +258,7 @@ public class VolumeService(
             {
                 Id = group.Id,
                 SeriesTitle = group.Series!.Title,
+                SeriesType = group.Series.Type,
                 Number = group.Number,
                 FirstVolumeTitle = group.Variants
                     .OrderBy(volume => volume.CreatedAt)
@@ -277,15 +274,17 @@ public class VolumeService(
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(token);
         var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
-        var targetGroupExists = await context.VolumeGroups.AnyAsync(group => group.Id == targetVolumeGroupId, token);
+        var targetGroup = await context.VolumeGroups.FirstOrDefaultAsync(group => group.Id == targetVolumeGroupId, token);
 
-        if (volume is null || !targetGroupExists || volume.VolumeGroupId == targetVolumeGroupId)
+        if (volume is null || targetGroup is null || volume.VolumeGroupId == targetVolumeGroupId)
         {
             logger.LogWarning("Unable to relink volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
             return false;
         }
 
-        volume.VolumeGroupId = targetVolumeGroupId;
+        var sourceGroupId = volume.VolumeGroupId;
+        volume.VolumeGroup = targetGroup;
+        await RemoveVolumeGroupIfEmptyAsync(context, sourceGroupId, volumeId, token);
         await context.SaveChangesAsync(token);
         logger.LogInformation("Relinked volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
         return true;
@@ -358,12 +357,35 @@ public class VolumeService(
             CreatedBy = createdBy
         };
 
+        var sourceGroupId = volume.VolumeGroupId;
         context.VolumeGroups.Add(group);
         volume.VolumeGroup = group;
 
+        await RemoveVolumeGroupIfEmptyAsync(context, sourceGroupId, volumeId, token);
         await context.SaveChangesAsync(token);
         logger.LogInformation("Created volume group {VolumeGroupId} and relinked volume {VolumeId}", group.Id, volumeId);
         return true;
+    }
+
+    private async Task RemoveVolumeGroupIfEmptyAsync(
+        MangaDbContext context,
+        Guid sourceGroupId,
+        Guid movedVolumeId,
+        CancellationToken token)
+    {
+        var hasOtherVariants = await context.Volumes.AnyAsync(
+            volume => volume.VolumeGroupId == sourceGroupId && volume.Id != movedVolumeId,
+            token);
+        if (hasOtherVariants)
+        {
+            return;
+        }
+
+        var sourceGroup = await context.VolumeGroups.FirstOrDefaultAsync(group => group.Id == sourceGroupId, token);
+        if (sourceGroup is not null)
+        {
+            context.VolumeGroups.Remove(sourceGroup);
+        }
     }
 
     public async Task<bool> ChangePublishedStatus(Guid volumeId, CancellationToken token = default)
@@ -517,22 +539,21 @@ public class VolumeService(
     {
         using var context = dbContextFactory.CreateDbContext();
 
-        var volume = await context.Volumes
-            .Include(v => v.Likes)
-            .Include(v => v.Owners)
-            .Include(v => v.Readers)
-            .FirstOrDefaultAsync(v => v.Id == volumeId);
+        var stats = await context.Volumes
+            .Where(v => v.Id == volumeId)
+            .Select(v => new VolumeStatsDto
+            {
+                OwnersCount = v.Owners.Count(x => x.Status == VolumeStatus.Own) - v.Owners.Count(x => x.Status == VolumeStatus.Gone),
+                PreordersCount = v.Owners.Count(o => o.Status == VolumeStatus.Preorder),
+                WishlistsCount = v.Owners.Count(o => o.Status == VolumeStatus.Wishlist),
+                ReadersCount = v.Readers.Count(x => x.Status == ReadingStatus.Reading),
+                CompletedCount = v.Readers.Count(r => r.Status == ReadingStatus.Completed),
+                LikesCount = v.Likes.Count(r => r.Status == LikeStatus.Liked),
+                AvgRating = v.AvgRating
+            })
+            .FirstOrDefaultAsync(token);
 
-        return new VolumeStatsDto
-        {
-            OwnersCount = volume.Owners.Count(x => x.Status is VolumeStatus.Own) - volume.Owners.Count(x => x.Status is VolumeStatus.Gone),
-            PreordersCount = volume.Owners.Count(o => o.Status is VolumeStatus.Preorder),
-            WishlistsCount = volume.Owners.Count(o => o.Status is VolumeStatus.Wishlist),
-            ReadersCount = volume.Readers.Count(x => x.Status is ReadingStatus.Reading),
-            CompletedCount = volume.Readers.Count(r => r.Status is ReadingStatus.Completed),
-            LikesCount = volume.Likes.Count(r => r.Status is LikeStatus.Liked),
-            AvgRating = volume.AvgRating
-        };
+        return stats ?? throw new InvalidOperationException($"Volume {volumeId} not found.");
     }
 
     public async Task<(UserVolumeStatusDto, VolumeStatsDto)> RemoveOwnershipAsync(Guid ownershipId, CancellationToken token = default)
