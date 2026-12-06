@@ -107,6 +107,11 @@ public class ParseJobManagerService : IParseJobManagerService
             throw new Exception($"No parser found with id {parserId}");
         }
 
+        if(!parser.SupportsCrawling)
+        {
+            throw new Exception($"Parser {parser.ParserName} does not support crawling");
+        }
+
         var job = CreateJobInternal(parser, ParserRunType.FullSite, null);
         parser.Jobs.Add(job);
 

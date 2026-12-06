@@ -1,4 +1,5 @@
 using MangaShelf.BL.Contracts;
+using MangaShelf.DAL.System.Models;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MangaShelf.BL.Services;
@@ -52,5 +53,18 @@ public class JobRequester : IJobRequester
             default:
                 throw new InvalidOperationException($"Url {url} does not supported");
         }
+    }
+
+    public async Task<Guid> RetryJob(string parserName, ParserRunType runType, string url, CancellationToken token = default)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
+
+        return runType switch
+        {
+            ParserRunType.SingleUrl => await parserService.CreateSingleJob(parserName, url, token),
+            ParserRunType.Collection => await parserService.CreateCollectionJob(parserName, url, token),
+            _ => throw new InvalidOperationException($"Parser run type {runType} cannot be retried with a URL")
+        };
     }
 }
