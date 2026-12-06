@@ -8,12 +8,12 @@ namespace MangaShelf.Infrastructure.Network;
 
 public class AdvancedHtmlDownloader : IHtmlDownloader
 {
-    private readonly ILogger<BasicHtmlDownloader> _logger;
+    private readonly ILogger<AdvancedHtmlDownloader> _logger;
     private readonly HtmlDownloaderSettings _options;
     private readonly HttpClient _httpClient;
     private readonly string _browserWSEndpoint;
 
-    public AdvancedHtmlDownloader(ILogger<BasicHtmlDownloader> logger, IConfigurationService configurationService)
+    public AdvancedHtmlDownloader(ILogger<AdvancedHtmlDownloader> logger, IConfigurationService configurationService)
     {
         _logger = logger;
         _options = configurationService.HtmlDownloader;

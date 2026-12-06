@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MangaShelf.BL.Services;
 
-public class VolumeSubmissionService(IDbContextFactory<MangaDbContext> dbContextFactory, IImageFlow imageFlow) : IVolumeSubmissionService
+public class VolumeSubmissionService(
+    IDbContextFactory<MangaDbContext> dbContextFactory,
+    IImageFlow imageFlow,
+    IParserFactory parserFactory,
+    IJobRequester jobRequester) : IVolumeSubmissionService
 {
     private static readonly HashSet<string> SupportedCoverExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -18,6 +22,37 @@ public class VolumeSubmissionService(IDbContextFactory<MangaDbContext> dbContext
         ".webp",
         ".gif"
     };
+
+    public async Task<UrlSubmissionOutcome> SubmitUrlAsync(
+        string url,
+        string submittedByIdentityUserId,
+        CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(submittedByIdentityUserId))
+        {
+            throw new InvalidOperationException("A signed-in user is required to submit a URL.");
+        }
+
+        var normalizedUrl = NormalizeWebUrl(url)
+            ?? throw new InvalidOperationException("A URL is required.");
+
+        if (parserFactory.GetParserForUrl(normalizedUrl) != null)
+        {
+            await jobRequester.CreateJob(normalizedUrl, token);
+            return UrlSubmissionOutcome.ParserJobCreated;
+        }
+
+        using var context = await dbContextFactory.CreateDbContextAsync(token);
+        context.ParserUrlProposals.Add(new ParserUrlProposal
+        {
+            Id = Guid.NewGuid(),
+            Url = normalizedUrl,
+            SubmittedByIdentityUserId = submittedByIdentityUserId,
+            CreatedBy = submittedByIdentityUserId
+        });
+        await context.SaveChangesAsync(token);
+        return UrlSubmissionOutcome.AdminReviewPending;
+    }
 
     public async Task SubmitAsync(
         VolumeSubmissionRequestDto request,
@@ -116,6 +151,51 @@ public class VolumeSubmissionService(IDbContextFactory<MangaDbContext> dbContext
             .ToListAsync(token);
 
         return submissions.Select(ToDto).ToList();
+    }
+
+    public async Task<IReadOnlyList<ParserUrlProposalDto>> GetPendingUrlProposalsAsync(CancellationToken token = default)
+    {
+        using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var proposals = await context.ParserUrlProposals
+            .AsNoTracking()
+            .Where(x => x.Status == ParserUrlProposalStatus.Pending)
+            .OrderBy(x => x.CreatedAt)
+            .ToListAsync(token);
+
+        return proposals.Select(x => new ParserUrlProposalDto
+        {
+            Id = x.Id,
+            Url = x.Url,
+            SubmittedByIdentityUserId = x.SubmittedByIdentityUserId,
+            SubmittedAt = x.CreatedAt
+        }).ToList();
+    }
+
+    public async Task RejectUrlProposalAsync(
+        Guid proposalId,
+        string reviewedByIdentityUserId,
+        CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(reviewedByIdentityUserId))
+        {
+            throw new InvalidOperationException("A signed-in administrator is required to review a proposal.");
+        }
+
+        using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var proposal = await context.ParserUrlProposals
+            .FirstOrDefaultAsync(x => x.Id == proposalId, token)
+            ?? throw new InvalidOperationException("URL proposal not found.");
+
+        if (proposal.Status != ParserUrlProposalStatus.Pending)
+        {
+            throw new InvalidOperationException("This proposal has already been reviewed.");
+        }
+
+        proposal.Status = ParserUrlProposalStatus.Rejected;
+        proposal.ReviewedByIdentityUserId = reviewedByIdentityUserId;
+        proposal.ReviewedAt = DateTimeOffset.UtcNow;
+        proposal.UpdatedBy = reviewedByIdentityUserId;
+        await context.SaveChangesAsync(token);
     }
 
     public async Task ApproveAsync(Guid submissionId, string reviewedByIdentityUserId, CancellationToken token = default)

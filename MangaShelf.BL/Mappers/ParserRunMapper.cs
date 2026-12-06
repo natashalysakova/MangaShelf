@@ -17,6 +17,7 @@ public static partial class ParserMapper
     [MapPropertyFromSource(nameof(ParserStatusDto.Progress), Use = nameof(MapProgress))]
     [MapPropertyFromSource(nameof(ParserStatusDto.RunningJobId), Use = nameof(MapRunningJobs))]
     [MapPropertyFromSource(nameof(ParserStatusDto.ParserName), Use = nameof(MapName))]
+    [MapProperty(nameof(Parser.SupportsCrawling), nameof(ParserStatusDto.CanBeRun))]
     public static partial ParserStatusDto ToStatusDto(this Parser parser);
 
     private static Guid? MapRunningJobs(Parser parser)

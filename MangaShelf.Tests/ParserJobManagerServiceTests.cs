@@ -1,5 +1,6 @@
 using MangaShelf.BL.Configuration;
 using MangaShelf.BL.Contracts;
+using MangaShelf.BL.Parsers.Malopus;
 using MangaShelf.BL.Services.Parsing;
 using MangaShelf.BL.Services.Parsing.Handlers;
 using MangaShelf.DAL.System;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Moq;
+using System.Runtime.CompilerServices;
 using Xunit;
 using Assert = Xunit.Assert;
 using ParserModel = MangaShelf.DAL.System.Models.Parser;
@@ -90,7 +92,7 @@ public class ParserJobManagerServiceTests : IDisposable
     [Fact]
     public async Task InitializeParsers_CreatesNewParsers()
     {
-        var parserNames = new[] { "parser1", "parser2" };
+        var parserNames = new[] { new FakeParser("parser1"), new FakeParser("parser2") };
 
         await _service.InitializeParsers(parserNames, CancellationToken.None);
 
@@ -100,6 +102,31 @@ public class ParserJobManagerServiceTests : IDisposable
         Assert.Contains(parsers, p => p.ParserName == "parser1");
         Assert.Contains(parsers, p => p.ParserName == "parser2");
     }
+
+    class FakeParser : IParser
+    {
+        private readonly string _name;
+
+        public FakeParser(string name)
+        {
+            _name = name;
+        }
+
+        public string ParserName => _name;
+
+        public bool SupportsCrawling => true;
+
+        public bool CanParse(string url)
+        {
+            return true;
+        }
+
+        public Task<ParseResult> Parse(string url, CancellationToken token = default)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
 
     [Fact]
     public async Task DeleteOldJobs_RemovesFinishedAndCancelledJobsOlderThanCutoff_WhenRemoveFailedJobsIsFalse()

@@ -783,6 +783,24 @@
   <data name="PendingApproval" xml:space="preserve">
     <value>Your submission will be reviewed by an administrator before it is added to the catalog.</value>
   </data>
+  <data name="SubmitVolumeDetails" xml:space="preserve">
+    <value>Enter volume details</value>
+  </data>
+  <data name="SubmitVolumeUrl" xml:space="preserve">
+    <value>Submit a volume URL</value>
+  </data>
+  <data name="VolumeUrl" xml:space="preserve">
+    <value>Volume URL</value>
+  </data>
+  <data name="UrlSubmissionInfo" xml:space="preserve">
+    <value>Supported publisher URLs are sent to a parser. Other URLs are sent to administrators for review.</value>
+  </data>
+  <data name="UrlParserJobCreated" xml:space="preserve">
+    <value>The URL was sent to the matching parser.</value>
+  </data>
+  <data name="UrlSubmittedForReview" xml:space="preserve">
+    <value>No parser matched the URL. It was sent to administrators for review.</value>
+  </data>
   <data name="SubmissionSent" xml:space="preserve">
     <value>Volume submitted for administrator approval.</value>
   </data>
@@ -824,6 +842,12 @@
   </data>
   <data name="NoPendingSubmissions" xml:space="preserve">
     <value>There are no pending submissions.</value>
+  </data>
+  <data name="ParserUrlProposals" xml:space="preserve">
+    <value>Unsupported URL proposals</value>
+  </data>
+  <data name="UrlProposalRejected" xml:space="preserve">
+    <value>URL proposal rejected.</value>
   </data>
   <data name="SubmittedBy" xml:space="preserve">
     <value>Submitted by</value>

@@ -10,7 +10,7 @@ namespace MangaShelf.BL.Parsers.Malopus;
 public class MalopusBooksParser : MalopusParser
 {
     public override string CatalogUrl => "/books/";
-    public MalopusBooksParser(ILogger<MalopusBooksParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Malopus)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
+    public MalopusBooksParser(ILogger<MalopusBooksParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Advanced)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
     {
     }
 

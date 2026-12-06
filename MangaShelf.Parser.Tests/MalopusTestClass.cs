@@ -145,5 +145,13 @@ public class MalopusTestClass : BaseParserTestClass<MalopusParser>
         });
     }
 
-
+    [TestMethod]
+    [DataRow("зима-весна 2027 р.", "31.05.2027" )]
+    [DataRow("весна 2027 р.", "31.05.2027")]
+    public async Task Malopus_ReleaseDate_ShouldBe_Parsed(string input, string expected)
+    {
+        var result = MalopusParser.GetDateFromText(input);
+        Assert.IsNotNull(result);
+        Assert.AreEqual(DateTime.Parse(expected), result);
+    }
 }

@@ -10,7 +10,7 @@ namespace MangaShelf.BL.Parsers.Malopus;
 public class MalopusCookbooksParser : MalopusParser
 {
     public override string CatalogUrl => "/cookbooks/";
-    public MalopusCookbooksParser(ILogger<MalopusCookbooksParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Malopus)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
+    public MalopusCookbooksParser(ILogger<MalopusCookbooksParser> logger, [FromKeyedServices(HtmlDownloaderKeys.Advanced)] IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
     {
     }
 

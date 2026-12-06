@@ -1,3 +1,4 @@
+using AngleSharp.Browser;
 using MangaShelf.BL.Configuration;
 using MangaShelf.BL.Contracts;
 using MangaShelf.BL.Parsers;
@@ -5,6 +6,7 @@ using MangaShelf.Common.Interfaces;
 using MangaShelf.DAL;
 using MangaShelf.DAL.System.Models;
 using Microsoft.EntityFrameworkCore;
+using IParser = MangaShelf.BL.Contracts.IParser;
 
 namespace MangaShelf.Parser.Services;
 
@@ -41,13 +43,17 @@ public class ParserService : IParseService
         _options = configurationService.ParserService;
     }
 
-    private async Task ParseSite(IPublisherParser parser, Guid jobId, CancellationToken token)
+    private async Task ParseSite(IParser parser, Guid jobId, CancellationToken token)
     {
         _logger.LogDebug($"{parser.GetType().Name}: Starting parsing");
+        if (parser is not IPublisherParser publisherParser)
+        {
+            throw new InvalidOperationException($"Parser {parser.ParserName} is not a publisher parser");
+        }
 
         await _jobManagerService.RunJob(jobId, token);
 
-        var volumesToParse = await GetVolumesFromSite(parser, jobId, token);
+        var volumesToParse = await GetVolumesFromSite(publisherParser, jobId, token);
 
         if (_options.IgnoreExistingVolumes)
         {
@@ -94,7 +100,7 @@ public class ParserService : IParseService
             ParseResult? result = default;
             try
             {
-                result = await ParsePageInternal(jobId, volume, parser, token);
+                result = await ParsePageInternal(jobId, volume, publisherParser, token);
             }
             catch (JobFailedException ex)
             {
@@ -217,10 +223,15 @@ public class ParserService : IParseService
         }
     }
 
-    private async Task<ParseResult> ParseSinglePage(Guid jobId, string url, IPublisherParser parser, CancellationToken token)
+    private async Task<ParseResult> ParseSinglePage(Guid jobId, string url, IParser parser, CancellationToken token)
     {
+        if(parser is not IPublisherParser publisherParser)
+        {
+            throw new InvalidOperationException($"Parser {parser.ParserName} is not a publisher parser");
+        }
+
         await _jobManagerService.RunJob(jobId, token);
-        ParseResult result = await ParsePageInternal(jobId, url, parser, token);
+        ParseResult result = await ParsePageInternal(jobId, url, publisherParser, token);
         await _jobManagerService.SetToFinishedStatus(jobId, result, token);
         return result;
     }
@@ -240,25 +251,28 @@ public class ParserService : IParseService
             return;
         }
 
-        var parsers = _parserFactory.GetParsers().SingleOrDefault(x => x.ParserName == job.ParserStatus.ParserName);
+        var parser = _parserFactory.GetParsers().SingleOrDefault(x => x.ParserName == job.ParserStatus.ParserName);
 
-        if (parsers == null)
+        if (parser == null)
         {
             throw new InvalidOperationException($"Parser {job.ParserStatus.ParserName} not found");
         }
 
         try
         {
-            await CheckParserStatus(job, parsers);
+            await CheckParserStatus(job, parser);
 
             switch (job.Type)
             {
                 case ParserRunType.SingleUrl:
 
-                    await ParseSinglePage(jobId, job.Url!, parsers, token);
+                    await ParseSinglePage(jobId, job.Url!, parser, token);
                     break;
                 case ParserRunType.FullSite:
-                    await ParseSite(parsers, jobId, token);
+                    await ParseSite(parser, jobId, token);
+                    break;
+                case ParserRunType.Collection:
+                    await ParseCollection(parser, jobId, job.Url!, token);
                     break;
                 default:
                     break;
@@ -291,7 +305,91 @@ public class ParserService : IParseService
         await _cacheInvalidator.RebuildCache(token);
     }
 
-    private async Task CheckParserStatus(ParserJob job, IPublisherParser parsers)
+    private async Task ParseCollection(IParser parser, Guid jobId, string url, CancellationToken token)
+    {
+        _logger.LogInformation("Starting collection parsing for job {JobId}", jobId);
+        await _jobManagerService.RunJob(jobId, token);
+
+        if(parser is not ICollectionParser collectionParser)
+        {
+            throw new InvalidOperationException($"Parser {parser.ParserName} is not a collection parser");
+        }
+
+        var volumesToParse = await collectionParser.Parse(url, token);
+
+        if (_options.IgnoreExistingVolumes)
+        {
+            var filtered = await _volumeService.FilterExistingVolumes(volumesToParse, token);
+            volumesToParse = filtered.ToList();
+            _logger.LogDebug($"{volumesToParse.Count()} volumes left after filtering");
+        }
+
+        if (!volumesToParse.Any())
+        {
+            _logger.LogDebug("No volumes to parse, finishing job");
+            await _jobManagerService.SetToFinishedStatus(jobId, token: token);
+            return;
+        }
+
+        await _jobManagerService.SetToParsingStatus(jobId, volumesToParse, token);
+
+        var progress = 0.0;
+        var step = 100.0 / volumesToParse.Count();
+
+        foreach (var volume in volumesToParse)
+        {
+            if (token.IsCancellationRequested)
+            {
+                _logger.LogInformation("Worker stopping due to cancellation request");
+                throw new OperationCanceledException();
+            }
+
+            var jobStatus = await _parserReadService.GetJobStatusById(jobId, token);
+            if (jobStatus == RunStatus.Cancelled)
+            {
+                _logger.LogInformation("Job was cancelled, stopping parsing");
+                throw new OperationCanceledException();
+            }
+
+            await Task.Delay(_options.DelayBetweenParse, token);
+
+            ParseResult? result = default;
+            try
+            {
+                var pageParser = _parserFactory.GetParserForUrl(volume);
+
+                if(pageParser == null)
+                {
+                    throw new InvalidOperationException($"No parser found for url {volume}");
+                }
+                if (pageParser is not IPublisherParser publisherParser)
+                {
+                    throw new InvalidOperationException($"Parser {pageParser.ParserName} is not a publisher parser");
+                }
+
+                result = await ParsePageInternal(jobId, volume, publisherParser, token);
+            }
+            catch (JobFailedException ex)
+            {
+                await _jobManagerService.RecordError(jobId, ex.InnerException, ex.Url, token: token);
+            }
+            catch (Exception ex)
+            {
+                await _jobManagerService.RecordError(jobId, ex, volume, token: token);
+            }
+            finally
+            {
+                progress += step;
+                await _jobManagerService.SetProgress(jobId, progress, result, token);
+            }
+        }
+
+        await _jobManagerService.SetToFinishedStatus(jobId, token: token);
+
+        _logger.LogInformation("Finished collection parsing for job {JobId}", jobId);
+    }
+
+    private async Task CheckParserStatus(ParserJob job, IParser parsers)
     {
         var parser = await _parserReadService.GetParserByName(parsers.ParserName);
 

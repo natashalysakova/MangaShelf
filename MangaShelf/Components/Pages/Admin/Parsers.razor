@@ -6,6 +6,7 @@
 @inject IJobUpdateService jobUpdateService
 @inject IConfigurationService configurationService
 @inject ILogger<Parsers> Logger
+@inject ISnackbar Snackbar
 @implements IDisposable
 
 
@@ -393,7 +394,7 @@
 
         // Get all active parsers that are idle
         var parsersToRun = statuses
-            .Where(s => s.IsActive && s.Status == ParserStatus.Idle)
+            .Where(s => s.IsActive && s.Status == ParserStatus.Idle && s.CanBeRun) 
             .Select(s => s.Id)
             .ToList();
 
@@ -419,12 +420,17 @@
         {
             if (Uri.IsWellFormedUriString(url, UriKind.Absolute))
             {
-                await jobManager.CreateSingleJob(url);
+                await jobManager.CreateJob(url);
+            }
+            else
+            {
+                Snackbar.Add($"Invalid URL format", Severity.Error);
             }
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Failed to parse url: {Url}", url);
+            Snackbar.Add($"Failed to parse url {url}", Severity.Error);
         }
     }
 
