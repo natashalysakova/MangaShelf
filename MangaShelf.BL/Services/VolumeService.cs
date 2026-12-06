@@ -195,6 +195,177 @@ public class VolumeService(
         return await volumes.Select(v => v.ToDto()).ToListAsync(token);
     }
 
+    public async Task<IEnumerable<CardVolumeDto>> GetVolumeVariants(Guid volumeId, CancellationToken token = default)
+    {
+        using var context = dbContextFactory.CreateDbContext();
+
+        var groupId = await context.Volumes
+            .Where(volume => volume.Id == volumeId)
+            .Select(volume => (Guid?)volume.VolumeGroupId)
+            .FirstOrDefaultAsync(token);
+
+        if (groupId is null)
+            return [];
+
+        var variants = context.Volumes
+            .Include(volume => volume.VolumeGroup)
+                .ThenInclude(group => group!.Series)
+            .Where(volume => volume.VolumeGroupId == groupId.Value
+                && volume.Id != volumeId
+                && volume.IsPublishedOnSite)
+            .OrderBy(volume => volume.Title);
+
+        return await variants.Select(volume => volume.ToDto()).ToListAsync(token);
+    }
+
+    public async Task<IReadOnlyList<VolumeGroupSelectionDto>> SearchVolumeGroupsAsync(Guid volumeId, string? searchTerm, CancellationToken token = default)
+    {
+        var normalizedSearchTerm = searchTerm?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedSearchTerm))
+        {
+            return [];
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var currentGroupId = await context.Volumes
+            .Where(volume => volume.Id == volumeId)
+            .Select(volume => (Guid?)volume.VolumeGroupId)
+            .FirstOrDefaultAsync(token);
+
+        if (currentGroupId is null)
+        {
+            return [];
+        }
+
+        var pattern = $"%{normalizedSearchTerm}%";
+        var groups = context.VolumeGroups
+            .AsNoTracking()
+            .Where(group => group.Id != currentGroupId.Value && group.Series != null &&
+                (EF.Functions.Like(group.Series.Title, pattern) ||
+                 (group.Series.OriginalTitle != null && EF.Functions.Like(group.Series.OriginalTitle, pattern))));
+
+        if (int.TryParse(normalizedSearchTerm, out var number))
+        {
+            groups = context.VolumeGroups
+                .AsNoTracking()
+                .Where(group => group.Id != currentGroupId.Value && group.Series != null &&
+                    (group.Series.Title.Contains(normalizedSearchTerm) ||
+                     (group.Series.OriginalTitle != null && group.Series.OriginalTitle.Contains(normalizedSearchTerm)) ||
+                     group.Number == number));
+        }
+
+        return await groups
+            .OrderBy(group => group.Series!.Title)
+            .ThenBy(group => group.Number)
+            .Take(20)
+            .Select(group => new VolumeGroupSelectionDto
+            {
+                Id = group.Id,
+                SeriesTitle = group.Series!.Title,
+                Number = group.Number,
+                FirstVolumeTitle = group.Variants
+                    .OrderBy(volume => volume.CreatedAt)
+                    .ThenBy(volume => volume.Id)
+                    .Select(volume => volume.Title)
+                    .FirstOrDefault(),
+                VariantCount = group.Variants.Count
+            })
+            .ToListAsync(token);
+    }
+
+    public async Task<bool> RelinkVolumeVariantAsync(Guid volumeId, Guid targetVolumeGroupId, CancellationToken token = default)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
+        var targetGroupExists = await context.VolumeGroups.AnyAsync(group => group.Id == targetVolumeGroupId, token);
+
+        if (volume is null || !targetGroupExists || volume.VolumeGroupId == targetVolumeGroupId)
+        {
+            logger.LogWarning("Unable to relink volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
+            return false;
+        }
+
+        volume.VolumeGroupId = targetVolumeGroupId;
+        await context.SaveChangesAsync(token);
+        logger.LogInformation("Relinked volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
+        return true;
+    }
+
+    public async Task<bool> CreateVolumeGroupAndRelinkAsync(Guid volumeId, VolumeGroupMoveRequestDto request, string createdBy, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (request.Number < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request.Number), "Volume number cannot be negative.");
+        }
+
+        if (string.IsNullOrWhiteSpace(createdBy))
+        {
+            throw new ArgumentException("Creator is required.", nameof(createdBy));
+        }
+
+        var creatingNewSeries = !string.IsNullOrWhiteSpace(request.NewSeriesTitle);
+        if (request.SeriesId.HasValue == creatingNewSeries ||
+            (creatingNewSeries != request.PublisherId.HasValue) ||
+            request.TargetGroupId.HasValue)
+        {
+            throw new InvalidOperationException("Select an existing series or provide a new series title and publisher.");
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
+        if (volume is null)
+        {
+            logger.LogWarning("Unable to create a volume group for missing volume {VolumeId}", volumeId);
+            return false;
+        }
+
+        Series series;
+        if (request.SeriesId.HasValue)
+        {
+            var existingSeries = await context.Series.FirstOrDefaultAsync(item => item.Id == request.SeriesId.Value, token);
+            if (existingSeries is null)
+            {
+                logger.LogWarning("Unable to create a volume group for missing series {SeriesId}", request.SeriesId);
+                return false;
+            }
+
+            series = existingSeries;
+        }
+        else
+        {
+            var publisher = await context.Publishers.FirstOrDefaultAsync(item => item.Id == request.PublisherId!.Value, token);
+            if (publisher is null)
+            {
+                logger.LogWarning("Unable to create a series with missing publisher {PublisherId}", request.PublisherId);
+                return false;
+            }
+
+            series = new Series
+            {
+                Title = request.NewSeriesTitle!.Trim(),
+                Publisher = publisher,
+                CreatedBy = createdBy
+            };
+            context.Series.Add(series);
+        }
+
+        var group = new VolumeGroup
+        {
+            Number = request.Number,
+            Series = series,
+            CreatedBy = createdBy
+        };
+
+        context.VolumeGroups.Add(group);
+        volume.VolumeGroup = group;
+
+        await context.SaveChangesAsync(token);
+        logger.LogInformation("Created volume group {VolumeGroupId} and relinked volume {VolumeId}", group.Id, volumeId);
+        return true;
+    }
+
     public async Task<bool> ChangePublishedStatus(Guid volumeId, CancellationToken token = default)
     {
         using var context = dbContextFactory.CreateDbContext();

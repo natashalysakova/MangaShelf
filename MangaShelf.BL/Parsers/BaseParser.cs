@@ -306,7 +306,7 @@ public abstract class BaseParser : IPublisherParser
             volume = title.Substring(nextWord, nextWhitespace - nextWord).Trim();
         }
 
-        return int.TryParse(volume, out var n) ? n : null;
+        return int.TryParse(volume.TrimEnd('.', ','), out var n) ? n : null;
     }
 
     private string GetSeriesNameFromDefaultTitle(string title)
@@ -336,10 +336,8 @@ public abstract class BaseParser : IPublisherParser
         return (series, title, number);
     }
 
-    public bool CanParse(string url)
+    public virtual bool CanParse(string url)
     {
-        return url.StartsWith(SiteUrl+CatalogUrl, StringComparison.OrdinalIgnoreCase);
+       return url.StartsWith(SiteUrl, StringComparison.OrdinalIgnoreCase);
     }
-
-
 }

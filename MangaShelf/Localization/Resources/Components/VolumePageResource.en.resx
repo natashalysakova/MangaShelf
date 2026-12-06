@@ -282,6 +282,9 @@
   <data name="MoreInSeries" xml:space="preserve">
     <value>More in Series</value>
   </data>
+  <data name="OtherVariants" xml:space="preserve">
+    <value>Other Variants</value>
+  </data>
   <data name="Reviews" xml:space="preserve">
     <value>Reviews</value>
   </data>

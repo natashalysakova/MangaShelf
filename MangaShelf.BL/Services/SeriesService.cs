@@ -95,8 +95,6 @@ public class SeriesService : ISeriesService
             .Include(s => s.Authors)
             .Include(s => s.Publisher)
             .Include(s => s.VolumeGroups)
-                .ThenInclude(g => g.Series)
-            .Include(s => s.VolumeGroups)
                 .ThenInclude(g => g.Variants)
             .OrderBy(s => s.Title)
             .ToListAsync(token);

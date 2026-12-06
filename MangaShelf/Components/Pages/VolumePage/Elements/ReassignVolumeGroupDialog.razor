@@ -1,0 +1,183 @@
+@inject IVolumeService VolumeService
+@inject ISeriesService SeriesService
+@inject IPublisherService PublisherService
+
+<MudDialog>
+    <TitleContent>
+        <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.DriveFileMove" />
+            <MudText Typo="Typo.h6">Move volume variant</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3" Class="pt-2">
+            <MudRadioGroup T="bool" @bind-Value="_creatingNewGroup">
+                <MudRadio T="bool" Value="false">Select existing group</MudRadio>
+                <MudRadio T="bool" Value="true">Create new group</MudRadio>
+            </MudRadioGroup>
+
+            @if (!_creatingNewGroup)
+            {
+                <MudAutocomplete T="VolumeGroupSelectionDto"
+                                 Label="Search destination series or volume number"
+                                 Value="_selectedGroup"
+                                 ValueChanged="OnGroupSelected"
+                                 SearchFunc="SearchGroupsAsync"
+                                 ToStringFunc="FormatGroup"
+                                 Variant="Variant.Outlined"
+                                 Clearable="true"
+                                 ResetValueOnEmptyText="true"
+                                 CoerceValue="false"
+                                 AdornmentIcon="@Icons.Material.Filled.Search"
+                                 AdornmentColor="Color.Primary"
+                                 Placeholder="Type a series title or volume number">
+                </MudAutocomplete>
+
+                @if (_selectedGroup is not null)
+                {
+                    <MudPaper Class="pa-3" Outlined="true">
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.subtitle1">@_selectedGroup.SeriesTitle</MudText>
+                            <MudText Typo="Typo.body2">@FormatGroupDetails(_selectedGroup)</MudText>
+                        </MudStack>
+                    </MudPaper>
+                }
+            }
+            else
+            {
+                <MudRadioGroup T="bool" @bind-Value="_creatingNewSeries">
+                    <MudRadio T="bool" Value="false">Select existing series</MudRadio>
+                    <MudRadio T="bool" Value="true">Create new series</MudRadio>
+                </MudRadioGroup>
+
+                @if (_creatingNewSeries)
+                {
+                    <MudTextField @bind-Value="_newSeriesTitle" Label="New series title" Required="true" />
+                    <MudSelect T="Guid?" @bind-Value="_publisherId" Label="Publisher" Required="true">
+                        @foreach (var publisher in _publishers)
+                        {
+                            <MudSelectItem T="Guid?" Value="@publisher.Id">@publisher.Name</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                else
+                {
+                    <MudAutocomplete T="SeriesWithVolumesDto"
+                                     Label="Select series"
+                                     Value="_selectedSeries"
+                                     ValueChanged="OnSeriesSelected"
+                                     SearchFunc="SearchSeriesAsync"
+                                     ToStringFunc="FormatSeries"
+                                     Variant="Variant.Outlined"
+                                     Clearable="true"
+                                     ResetValueOnEmptyText="true"
+                                     CoerceValue="false"
+                                     AdornmentIcon="@Icons.Material.Filled.Search" />
+                }
+
+                <MudNumericField T="int?" @bind-Value="_number" Label="Volume number (optional)" Min="0" />
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton OnClick="Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="!CanSubmit">Move</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter]
+    public Guid VolumeId { get; set; }
+
+    private VolumeGroupSelectionDto? _selectedGroup;
+    private SeriesWithVolumesDto? _selectedSeries;
+    private IReadOnlyCollection<AdminPublisherDto> _publishers = [];
+    private string? _newSeriesTitle;
+    private Guid? _publisherId;
+    private int? _number;
+    private bool _creatingNewGroup;
+    private bool _creatingNewSeries;
+
+    private bool CanSubmit => !_creatingNewGroup
+        ? _selectedGroup is not null
+        : _creatingNewSeries
+            ? !string.IsNullOrWhiteSpace(_newSeriesTitle) && _publisherId.HasValue && (_number is null or >= 0)
+            : _selectedSeries is not null && (_number is null or >= 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _publishers = (await PublisherService.GetAllForAdminAsync()).Where(publisher => !publisher.IsDeleted).ToList();
+    }
+
+    private async Task<IEnumerable<VolumeGroupSelectionDto>> SearchGroupsAsync(string value, CancellationToken token)
+    {
+        return await VolumeService.SearchVolumeGroupsAsync(VolumeId, value, token);
+    }
+
+    private async Task<IEnumerable<SeriesWithVolumesDto>> SearchSeriesAsync(string value, CancellationToken token)
+    {
+        return await SeriesService.SearchAsync(value, token);
+    }
+
+    private void OnGroupSelected(VolumeGroupSelectionDto? group)
+    {
+        _selectedGroup = group;
+    }
+
+    private void OnSeriesSelected(SeriesWithVolumesDto? series)
+    {
+        _selectedSeries = series;
+    }
+
+    private static string FormatSeries(SeriesWithVolumesDto? series)
+    {
+        return series is null ? string.Empty : $"{series.Title} — {series.Publisher.Name}";
+    }
+
+    private static string FormatGroup(VolumeGroupSelectionDto? group)
+    {
+        return group is null ? string.Empty : $"{group.SeriesTitle} — {FormatGroupDetails(group)}";
+    }
+
+    private static string FormatGroupDetails(VolumeGroupSelectionDto group)
+    {
+        var volumeNumber = group.Number.HasValue
+            ? $"Vol. {group.Number.Value}"
+            : string.IsNullOrWhiteSpace(group.FirstVolumeTitle) ? "Unnumbered volume group" : group.FirstVolumeTitle;
+        return $"{volumeNumber} ({group.VariantCount} variant{(group.VariantCount == 1 ? string.Empty : "s")})";
+    }
+
+    private void Submit()
+    {
+        if (!CanSubmit)
+        {
+            return;
+        }
+
+        var request = new VolumeGroupMoveRequestDto();
+        if (!_creatingNewGroup)
+        {
+            request.TargetGroupId = _selectedGroup!.Id;
+        }
+        else
+        {
+            request.Number = _number;
+            if (_creatingNewSeries)
+            {
+                request.NewSeriesTitle = _newSeriesTitle!.Trim();
+                request.PublisherId = _publisherId;
+            }
+            else
+            {
+                request.SeriesId = _selectedSeries!.Id;
+            }
+        }
+
+        MudDialog.Close(DialogResult.Ok(request));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

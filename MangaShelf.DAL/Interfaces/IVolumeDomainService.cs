@@ -7,6 +7,8 @@ namespace MangaShelf.DAL.Interfaces;
 public interface IVolumeDomainService : IDomainService<Volume>, IShelfDomainService
 {
     Task<Volume?> FindVolumeFromParsedInfo(Guid seriesId, VolumeInfoRequest volumeInfo);
+    Task<VolumeGroup?> FindVolumeGroupFromParsedInfo(Guid seriesId, int number, CancellationToken token = default);
+    Task<VolumeGroup?> FindVolumeGroupFromParsedInfo(Guid seriesId, string title, CancellationToken token = default);
 
     IQueryable<Volume> GetAllFullPaginated(IFilterOptions? paginationOptions = default);
     IQueryable<Volume> GetAllWithSeries(IFilterOptions? paginationOptions = default);

@@ -1,0 +1,26 @@
+@using MangaShelf.Components.Pages
+@using MangaShelf.DAL.Models
+
+@inject IVolumePageLocalizationService Localizer
+@inject IVolumeService VolumeService
+
+@if (Variants?.Any() == true)
+{
+    <MudItem Class="mb-3 pe-2">
+        <MudText Typo="Typo.h5" Class="mb-4">@Localizer["OtherVariants"]</MudText>
+        <MangaLine Volumes="Variants" ItemsPerLine="8"></MangaLine>
+    </MudItem>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public required VolumeDto Volume { get; set; }
+
+    private IEnumerable<CardVolumeDto>? Variants { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Variants = await VolumeService.GetVolumeVariants(Volume.Id);
+    }
+}

@@ -23,6 +23,10 @@ public interface IVolumeService : IService
     Task<IEnumerable<CardVolumeDto>> GetNewestReleases(int count = 6, CancellationToken token = default);
 
     Task<IEnumerable<CardVolumeDto>> GetVolumesBySeriesId(Guid seriesId, CancellationToken token = default);
+    Task<IEnumerable<CardVolumeDto>> GetVolumeVariants(Guid volumeId, CancellationToken token = default);
+    Task<IReadOnlyList<VolumeGroupSelectionDto>> SearchVolumeGroupsAsync(Guid volumeId, string? searchTerm, CancellationToken token = default);
+    Task<bool> RelinkVolumeVariantAsync(Guid volumeId, Guid targetVolumeGroupId, CancellationToken token = default);
+    Task<bool> CreateVolumeGroupAndRelinkAsync(Guid volumeId, VolumeGroupMoveRequestDto request, string createdBy, CancellationToken token = default);
     Task<CardVolumeDto> GetVolumeCardById(Guid volumeId, CancellationToken token = default);
     Task<VolumeDto?> GetFullVolumeByPublicIdAsync(string volumePublicId, CancellationToken token = default);
     Task<VolumeTitle> GetVolumeTitle(string publicId, CancellationToken token = default);

@@ -1392,7 +1392,7 @@ public class VolumeInfoParserTests : IDisposable
             "ReleaseDate should be set to approximately now when Release is in the past and no PreorderStartDate");
     }
 
-    [Fact(Skip = "Title is not used at the moment")]
+    [Fact]
     public async Task AiGen_SameSeriesNumberDifferentTitle_CreatesNewVolume()
     {
         // Arrange - Create first volume
@@ -1449,15 +1449,67 @@ public class VolumeInfoParserTests : IDisposable
 
         var result = await _parserService.Parse(secondParsedInfo, TestContext.Current.CancellationToken);
 
-        // Assert - Should create a new volume since title is different
+        // Assert - A different title for the same series and number creates another variant.
         Assert.Equal(State.Added, result.State);
 
         using var context = _dbContextFactory.CreateDbContext();
         var volumes = await context.Volumes
+            .Include(v => v.VolumeGroup)
             .Where(v => v.VolumeGroup!.Series!.Title == "Multi Title Series" && v.VolumeGroup.Number == 1)
+            .ToListAsync(TestContext.Current.CancellationToken);
+        var groups = await context.VolumeGroups
+            .Where(group => group.Series!.Title == "Multi Title Series" && group.Number == 1)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(2, volumes.Count);
+        Assert.Single(groups);
+        Assert.All(volumes, volume => Assert.Equal(groups[0].Id, volume.VolumeGroupId));
+    }
+
+    [Fact]
+    public async Task Parse_UnnumberedVolumesWithPartialTitleMatches_CreatesVariantsInEitherOrder()
+    {
+        ParsedInfo CreateInfo(string title, string series, string url) => new()
+        {
+            Title = title,
+            Authors = "Test Author",
+            VolumeNumber = null,
+            Series = series,
+            Cover = "https://example.com/cover.jpg",
+            Release = DateTimeOffset.Now.AddDays(-10),
+            Publisher = "Test Publisher",
+            VolumeType = VolumeType.Physical,
+            Isbn = null,
+            TotalVolumes = 1,
+            SeriesStatus = SeriesStatus.Ongoing,
+            OriginalSeriesTitle = "Original",
+            Url = url,
+            PreorderStartDate = null,
+            CountryCode = "uk",
+            IsPreorder = false,
+            AgeRestrictions = 16,
+            CanBePublished = true,
+            SeriesType = SeriesType.Manga,
+            Description = "Test description"
+        };
+
+        await _parserService.Parse(CreateInfo("Lesser Evil", "Short First Series", "https://example.com/short-first"), TestContext.Current.CancellationToken);
+        await _parserService.Parse(CreateInfo("Lesser Evil Special Edition", "Short First Series", "https://example.com/short-first-special"), TestContext.Current.CancellationToken);
+        await _parserService.Parse(CreateInfo("Lesser Evil Special Edition", "Long First Series", "https://example.com/long-first-special"), TestContext.Current.CancellationToken);
+        await _parserService.Parse(CreateInfo("Lesser Evil", "Long First Series", "https://example.com/long-first"), TestContext.Current.CancellationToken);
+
+        using var context = _dbContextFactory.CreateDbContext();
+        foreach (var seriesTitle in new[] { "Short First Series", "Long First Series" })
+        {
+            var volumes = await context.Volumes
+                .Include(volume => volume.VolumeGroup)
+                .Where(volume => volume.VolumeGroup!.Series!.Title == seriesTitle)
+                .ToListAsync(TestContext.Current.CancellationToken);
+
+            Assert.Equal(2, volumes.Count);
+            Assert.Single(volumes.Select(volume => volume.VolumeGroupId).Distinct());
+            Assert.All(volumes, volume => Assert.Null(volume.VolumeGroup!.Number));
+        }
     }
 
     [Fact]
@@ -2082,7 +2134,7 @@ public class VolumeInfoParserTests : IDisposable
     }
 
     [Fact]
-    public async Task Parse_ExistingVolumeMatchedBySeriesAndNumber_DoesNotCreateDuplicate()
+    public async Task Parse_SameSeriesAndNumberWithDifferentUrl_CreatesVariantInExistingGroup()
     {
         var initialParsedInfo = new ParsedInfo
         {
@@ -2136,7 +2188,7 @@ public class VolumeInfoParserTests : IDisposable
 
         var result = await _parserService.Parse(updatedParsedInfo, TestContext.Current.CancellationToken);
 
-        Assert.Equal(State.Updated, result.State);
+        Assert.Equal(State.Added, result.State);
 
         using var assertContext = _dbContextFactory.CreateDbContext();
         var volumes = await assertContext.Volumes
@@ -2146,9 +2198,11 @@ public class VolumeInfoParserTests : IDisposable
             .Where(v => v.VolumeGroup!.Series!.Title == "Series Number Match" && v.VolumeGroup.Number == 2)
             .ToListAsync(TestContext.Current.CancellationToken);
 
-        var volume = Assert.Single(volumes);
-        Assert.Equal("Updated", volume.Description);
-        Assert.Equal(SeriesStatus.Completed, volume.VolumeGroup!.Series!.Status);
+        Assert.Equal(2, volumes.Count);
+        Assert.Single(volumes.Select(volume => volume.VolumeGroupId).Distinct());
+        Assert.Contains(volumes, volume => volume.Description == "Original");
+        Assert.Contains(volumes, volume => volume.Description == "Updated");
+        Assert.Equal(SeriesStatus.Completed, volumes[0].VolumeGroup!.Series!.Status);
     }
 
     [Fact]

@@ -40,10 +40,18 @@ else if(Volumes == null)
         try
         {
             var result = await VolumeService.GetVolumesBySeriesId(Volume.Series.Id);
-            var toRemove = result.Where(x => x.PublicId == Volume.PublicId);
-            result = result.Except(toRemove);
+            var variants = await VolumeService.GetVolumeVariants(Volume.Id);
+            var excludedVolumeIds = variants.Select(variant => variant.Id).Append(Volume.Id).ToHashSet();
 
-            Volumes = result;
+            Volumes = result
+                .Where(volume => !excludedVolumeIds.Contains(volume.Id))
+                .GroupBy(volume => volume.VolumeGroupId)
+                .Select(group => group
+                    .OrderBy(volume => string.IsNullOrWhiteSpace(volume.Title) ? int.MaxValue : volume.Title.Length)
+                    .ThenBy(volume => volume.Title)
+                    .ThenBy(volume => volume.Id)
+                    .First())
+                .ToList();
         }
         catch (Exception)
         {

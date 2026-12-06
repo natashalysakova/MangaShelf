@@ -282,6 +282,9 @@
   <data name="MoreInSeries" xml:space="preserve">
     <value>Більше з серії</value>
   </data>
+  <data name="OtherVariants" xml:space="preserve">
+    <value>Інші варіанти</value>
+  </data>
   <data name="Reviews" xml:space="preserve">
     <value>Відгуки</value>
   </data>

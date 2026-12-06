@@ -18,6 +18,10 @@
                            Color="Color.Warning"
                            Size="Size.Large"
                            StartIcon="@Icons.Material.Filled.Edit">@Localizer["Edit"]</MudButton>
+                <MudButton Color="Color.Primary"
+                           Size="Size.Large"
+                           StartIcon="@Icons.Material.Filled.DriveFileMove"
+                           OnClick="RelinkVolumeVariant">Move variant</MudButton>
                 <MudButton Color="@(Volume.IsPublishedOnSite? Color.Error: Color.Success)"
                            Size="Size.Large"
                            StartIcon="@(Volume.IsPublishedOnSite ? Icons.Material.Filled.PublicOff : Icons.Material.Filled.Public)"
@@ -44,6 +48,52 @@
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+    }
+
+    private async Task RelinkVolumeVariant()
+    {
+        var parameters = new DialogParameters<ReassignVolumeGroupDialog>
+        {
+            { dialog => dialog.VolumeId, Volume.Id }
+        };
+
+        var dialog = await Dialog.ShowAsync<ReassignVolumeGroupDialog>("", parameters, new DialogOptions
+        {
+            FullWidth = true,
+            MaxWidth = MaxWidth.Medium
+        });
+
+        var result = await dialog.Result;
+        if (result is not { Canceled: false, Data: VolumeGroupMoveRequestDto request })
+        {
+            return;
+        }
+
+        try
+        {
+            var relinked = request.TargetGroupId.HasValue
+                ? await VolumeService.RelinkVolumeVariantAsync(Volume.Id, request.TargetGroupId.Value)
+                : await VolumeService.CreateVolumeGroupAndRelinkAsync(
+                    Volume.Id,
+                    request,
+                    AuthTask.Result.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                        ?? AuthTask.Result.User.Identity?.Name
+                        ?? "Admin");
+
+            if (!relinked)
+            {
+                Snackbar.Add("Unable to move the volume variant. The volume, series, publisher, or destination group may no longer exist.", Severity.Error);
+                return;
+            }
+
+            Snackbar.Add("Volume variant moved successfully.", Severity.Success);
+            NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error moving volume variant {VolumeId}", Volume.Id);
+            Snackbar.Add("Error moving the volume variant.", Severity.Error);
+        }
     }
 
     private async Task RemoveVolume()

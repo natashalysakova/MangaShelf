@@ -11,12 +11,14 @@ namespace MangaShelf.BL.Mappers;
 public static partial class VolumeMapper
 {
     [MapPropertyFromSource(nameof(CardVolumeDto.SeriesName), Use = nameof(MapSeriesName))]
+    [MapPropertyFromSource(nameof(CardVolumeDto.VolumeGroupId), Use = nameof(MapVolumeGroupId))]
     [MapProperty(nameof(Volume.ReleaseDate), nameof(CardVolumeDto.ReleaseDate), Use = nameof(MapDateTimeOffsetToString))]
     public static partial CardVolumeDto ToDto(this Volume volume);
 
 
     private static string? MapDateTimeOffsetToString(DateTimeOffset source) => source.ToLocalTime().ToString("dd.MM.yyyy");
     private static string? MapSeriesName(Volume volume) => volume.VolumeGroup?.Series?.Title;
+    private static Guid MapVolumeGroupId(Volume volume) => volume.VolumeGroupId;
     private static DateTime? MapNullableDateTimeOffsetToLocalDateTime(DateTimeOffset? source) => source?.LocalDateTime ?? null;
     private static DateTime? MapDateTimeOffsetToLocalDateTime(DateTimeOffset source) => source.LocalDateTime;
     private static Guid MapSeriesId(Volume volume) => volume.VolumeGroup?.SeriesId ?? Guid.Empty;
@@ -31,7 +33,13 @@ public static partial class VolumeMapper
 
 
     [MapPropertyFromSource(nameof(VolumeDto.FullTitle), Use = nameof(MapFullTitle))]
+    [MapPropertyFromSource(nameof(VolumeDto.Series), Use = nameof(MapSeriesToSimpleDto))]
     public static partial VolumeDto ToFullDto(this Volume volume);
+
+    private static SeriesSimpleDto? MapSeriesToSimpleDto(Volume volume)
+    {
+        return volume.VolumeGroup?.Series?.ToDto();
+    }
 
     private static string MapFullTitle(Volume volume)
     {

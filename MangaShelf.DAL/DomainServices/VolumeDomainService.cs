@@ -40,17 +40,51 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
             }
         }
         
-        if(volumeInfo.VolumeNumber != null)
-        {
-            return await FindSingleMatchOrDefault(query, x =>
-                x.VolumeGroup!.SeriesId == seriesId &&
-                x.VolumeGroup.Number == volumeInfo.VolumeNumber);
-        }
-
+        if (volumeInfo.VolumeNumber != null)
+            return null;
 
         return await FindSingleMatchOrDefault(query, x =>
             x.VolumeGroup!.SeriesId == seriesId &&
             x.Title == volumeInfo.Title);
+    }
+
+    public Task<VolumeGroup?> FindVolumeGroupFromParsedInfo(Guid seriesId, int number, CancellationToken token = default)
+    {
+        return _context.VolumeGroups
+            .Include(group => group.Series)
+            .Where(group => group.SeriesId == seriesId && group.Number == number)
+            .OrderBy(group => group.CreatedAt)
+            .ThenBy(group => group.Id)
+            .FirstOrDefaultAsync(token);
+    }
+
+    public async Task<VolumeGroup?> FindVolumeGroupFromParsedInfo(Guid seriesId, string title, CancellationToken token = default)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+            return null;
+
+        var existingTitles = await _context.Volumes
+            .IgnoreQueryFilters()
+            .Where(volume => volume.VolumeGroup!.SeriesId == seriesId && volume.Title != null)
+            .Select(volume => new { volume.VolumeGroupId, volume.Title })
+            .ToListAsync(token);
+
+        var matchingGroupIds = existingTitles
+            .Where(volume => !string.IsNullOrWhiteSpace(volume.Title)
+                && (volume.Title.Contains(title, StringComparison.OrdinalIgnoreCase)
+                    || title.Contains(volume.Title, StringComparison.OrdinalIgnoreCase)))
+            .Select(volume => volume.VolumeGroupId)
+            .Distinct()
+            .Take(2)
+            .ToList();
+
+        if (matchingGroupIds.Count != 1)
+            return null;
+
+        return await _context.VolumeGroups
+            .IgnoreQueryFilters()
+            .Include(group => group.Series)
+            .FirstOrDefaultAsync(group => group.Id == matchingGroupIds[0], token);
     }
 
     private static async Task<Volume?> FindSingleMatchOrDefault(IQueryable<Volume> query, Expression<Func<Volume, bool>> predicate)

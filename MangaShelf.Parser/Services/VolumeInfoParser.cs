@@ -104,10 +104,17 @@ public class VolumeInfoParser(
         var volumeService = factory.GetDomainService<IVolumeDomainService>();
         var volume = await volumeService.FindVolumeFromParsedInfo(series.Id, volumeInfo.ToVolumeInfoRequest());
 
-        return volume ?? new Volume
+        if (volume != null)
+            return volume;
+
+        var volumeGroup = volumeInfo.VolumeNumber is int number
+            ? await volumeService.FindVolumeGroupFromParsedInfo(series.Id, number, token)
+            : await volumeService.FindVolumeGroupFromParsedInfo(series.Id, volumeInfo.Title, token);
+
+        return new Volume
         {
             Title = volumeInfo.Title,
-            VolumeGroup = new VolumeGroup
+            VolumeGroup = volumeGroup ?? new VolumeGroup
             {
                 Series = series,
                 Number = volumeInfo.VolumeNumber
