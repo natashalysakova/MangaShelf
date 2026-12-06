@@ -45,7 +45,7 @@ public static class PaginationExtention
 
         if (paginationOptions.SeriesType.HasValue)
         {
-            query = query.Where(x => x.Series!.Type == (SeriesType)paginationOptions.SeriesType.Value);
+            query = query.Where(x => x.VolumeGroup!.Series!.Type == (SeriesType)paginationOptions.SeriesType.Value);
         }
 
         if (paginationOptions?.ReleaseFilter != ReleaseFilter.None)

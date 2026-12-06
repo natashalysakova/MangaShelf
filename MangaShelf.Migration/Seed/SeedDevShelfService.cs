@@ -51,13 +51,14 @@ public class SeedDevShelfService : ISeedDataService
 
 
         var volumes = context.Volumes
-            .Where(v => v.Number < 0)
+            .Include(v => v.VolumeGroup)
+            .Where(v => v.VolumeGroup!.Number < 0)
             .ToList();
         
         foreach (var item in volumes)
         {
-            item.Number = null; // Set to null to indicate not numbered or unknown number
-            _logger.LogInformation("Updated Number for volume {VolumeId} - {VolumeTitle} to {Number}", item.Id, item.Title, item.Number);
+            item.VolumeGroup!.Number = null; // Set to null to indicate not numbered or unknown number
+            _logger.LogInformation("Updated Number for volume {VolumeId} - {VolumeTitle} to {Number}", item.Id, item.Title, item.VolumeGroup.Number);
         }
 
         await context.SaveChangesAsync();

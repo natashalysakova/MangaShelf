@@ -33,7 +33,7 @@ public class VolumeDomainServiceTests : IDisposable
 
         var service = CreateService(context);
 
-        var result = await service.FindVolumeFromParsedInfo(isbnMatch.SeriesId, new VolumeInfoRequest
+        var result = await service.FindVolumeFromParsedInfo(isbnMatch.VolumeGroup!.SeriesId, new VolumeInfoRequest
         {
             Series = "Other Series",
             VolumeNumber = 99,
@@ -57,7 +57,7 @@ public class VolumeDomainServiceTests : IDisposable
 
         var service = CreateService(context);
 
-        var result = await service.FindVolumeFromParsedInfo(titleMatch.SeriesId, new VolumeInfoRequest
+        var result = await service.FindVolumeFromParsedInfo(titleMatch.VolumeGroup!.SeriesId, new VolumeInfoRequest
         {
             Series = "Matched Series",
             VolumeNumber = 7,
@@ -81,7 +81,7 @@ public class VolumeDomainServiceTests : IDisposable
 
         var service = CreateService(context);
 
-        var result = await service.FindVolumeFromParsedInfo(deletedVolume.SeriesId, new VolumeInfoRequest
+        var result = await service.FindVolumeFromParsedInfo(deletedVolume.VolumeGroup!.SeriesId, new VolumeInfoRequest
         {
             Series = "Deleted Series",
             VolumeNumber = 5,
@@ -108,7 +108,7 @@ public class VolumeDomainServiceTests : IDisposable
 
         var service = CreateService(context);
 
-        var result = await service.FindVolumeFromParsedInfo(expectedVolume.SeriesId, new VolumeInfoRequest
+        var result = await service.FindVolumeFromParsedInfo(expectedVolume.VolumeGroup!.SeriesId, new VolumeInfoRequest
         {
             Series = "Series B",
             VolumeNumber = 2,
@@ -178,10 +178,13 @@ public class VolumeDomainServiceTests : IDisposable
         return new Volume
         {
             Id = Guid.NewGuid(),
-            Series = series,
-            SeriesId = series.Id,
+            VolumeGroup = new VolumeGroup
+            {
+                SeriesId = series.Id,
+                Series = series,
+                Number = number
+            },
             Title = title,
-            Number = number,
             PurchaseUrl = purchaseUrl,
             ISBN = isbn,
             ReleaseDate = DateTimeOffset.UtcNow,

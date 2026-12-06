@@ -48,7 +48,7 @@ public class Volume : BaseEntity
              : Title;
              
          return string.IsNullOrWhiteSpace(titlePart)
-             ? Series.Title
+             ? VolumeGroup.Series.Title
               : $"{VolumeGroup.Series.Title} - {titlePart}";
     }
 }

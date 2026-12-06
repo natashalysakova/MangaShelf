@@ -144,7 +144,11 @@ public class VolumeSubmissionServiceTests : IDisposable
 
         await using var resultContext = CreateContext();
         var submission = await resultContext.VolumeSubmissions.SingleAsync(Token);
-        var volume = await resultContext.Volumes.Include(x => x.Series).ThenInclude(x => x!.Publisher).SingleAsync(Token);
+        var volume = await resultContext.Volumes
+            .Include(x => x.VolumeGroup)
+                .ThenInclude(x => x!.Series)
+                    .ThenInclude(x => x!.Publisher)
+            .SingleAsync(Token);
         Assert.Equal(VolumeSubmissionStatus.Approved, submission.Status);
         Assert.Equal("admin-id", submission.ReviewedByIdentityUserId);
         Assert.Equal(volume.Id, submission.ApprovedVolumeId);
@@ -152,8 +156,8 @@ public class VolumeSubmissionServiceTests : IDisposable
         Assert.Equal("images/series/submission/cover.jpg", volume.OriginalCoverUrl);
         Assert.Equal("images/series/submission/cover_crop.jpg", volume.CoverImageUrl);
         Assert.Equal("images/small/cover_crop.jpg", volume.CoverImageUrlSmall);
-        Assert.Equal("New series", volume.Series!.Title);
-        Assert.Equal("New publisher", volume.Series.Publisher!.Name);
+        Assert.Equal("New series", volume.VolumeGroup!.Series!.Title);
+        Assert.Equal("New publisher", volume.VolumeGroup.Series.Publisher!.Name);
     }
 
     [Fact]
@@ -200,7 +204,7 @@ public class VolumeSubmissionServiceTests : IDisposable
 
         await using var resultContext = CreateContext();
         var volume = await resultContext.Volumes.SingleAsync(Token);
-        Assert.Equal(seriesId, volume.SeriesId);
+        Assert.Equal(seriesId, volume.VolumeGroup!.SeriesId);
         Assert.Single(await resultContext.Series.ToListAsync(Token));
         Assert.Single(await resultContext.Publishers.ToListAsync(Token));
     }

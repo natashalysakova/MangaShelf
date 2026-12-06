@@ -23,10 +23,12 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var result = context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Authors)
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Publisher)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(g => g.Series)
+                    .ThenInclude(s => s!.Authors)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Publisher)
             .Include(v => v.Likes)
             .Where(x => x.IsPublishedOnSite)
             .Filter(paginationOptions);
@@ -185,9 +187,10 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var volumes = context.Volumes
-            .Include(v => v.Series)
-            .Where(v => v.Series.Id == seriesId && v.IsPublishedOnSite)
-            .OrderBy(v => v.Number);
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(g => g.Series)
+            .Where(v => v.VolumeGroup!.Series.Id == seriesId && v.IsPublishedOnSite)
+            .OrderBy(v => v.VolumeGroup.Number);
 
         return await volumes.Select(v => v.ToDto()).ToListAsync(token);
     }
@@ -638,7 +641,8 @@ public class VolumeService(
         var ownerships = await context.Ownerships
             .Where(o => o.UserId == user.Id)
             .Include(o => o.Volume)
-                .ThenInclude(v => v!.Series)
+                .ThenInclude(v => v.VolumeGroup)
+                    .ThenInclude(g => g.Series)
             .OrderByDescending(o => o.Date)
             .ToListAsync(token);
 
@@ -845,7 +849,7 @@ public class VolumeService(
         {
             var searchTerm = filterOptions.SearchTerm.Trim();
             var fullTitle = ownership.Volume?.GetFullVolumeName() ?? string.Empty;
-            var number = ownership.Volume?.Number?.ToString() ?? string.Empty;
+            var number = ownership.Volume?.VolumeGroup?.Number?.ToString() ?? string.Empty;
 
             if (!fullTitle.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) &&
                 !number.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))

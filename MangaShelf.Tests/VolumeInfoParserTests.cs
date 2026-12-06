@@ -124,13 +124,14 @@ public class VolumeInfoParserTests : IDisposable
 
         using var context = _dbContextFactory.CreateDbContext();
         var volume = context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s.Authors)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Authors)
             .FirstOrDefault(v => v.Id == result.VolumeReference.VolumeId);
 
         Assert.NotNull(volume);
         Assert.Equal("Volume 1", volume.Title);
-        Assert.Equal(1, volume.Number);
+        Assert.Equal(1, volume.VolumeGroup!.Number);
         Assert.Equal("978-1234567890", volume.ISBN);
         Assert.Equal(16, volume.AgeRestriction);
         Assert.False(volume.IsPreorder);
@@ -140,16 +141,16 @@ public class VolumeInfoParserTests : IDisposable
         Assert.Equal("images/cover.jpg", volume.OriginalCoverUrl);
         Assert.Equal("images/small/cover.jpg", volume.CoverImageUrlSmall);
 
-        Assert.NotNull(volume.Series);
-        Assert.Equal("Test Series", volume.Series.Title);
-        Assert.Equal("テストシリーズ", volume.Series.OriginalTitle);
-        Assert.Equal(SeriesStatus.Ongoing, volume.Series.Status);
-        Assert.Equal(5, volume.Series.TotalVolumes);
-        Assert.Equal(SeriesType.Manga, volume.Series.Type);
-        Assert.True(volume.Series.IsPublishedOnSite);
+        Assert.NotNull(volume.VolumeGroup!.Series);
+        Assert.Equal("Test Series", volume.VolumeGroup.Series!.Title);
+        Assert.Equal("テストシリーズ", volume.VolumeGroup.Series.OriginalTitle);
+        Assert.Equal(SeriesStatus.Ongoing, volume.VolumeGroup.Series.Status);
+        Assert.Equal(5, volume.VolumeGroup.Series.TotalVolumes);
+        Assert.Equal(SeriesType.Manga, volume.VolumeGroup.Series.Type);
+        Assert.True(volume.VolumeGroup.Series.IsPublishedOnSite);
 
-        Assert.Single(volume.Series.Authors);
-        Assert.Equal("Test Author", volume.Series.Authors.First().Name);
+        Assert.Single(volume.VolumeGroup.Series.Authors);
+        Assert.Equal("Test Author", volume.VolumeGroup.Series.Authors.First().Name);
     }
 
     [Fact]
@@ -214,15 +215,16 @@ public class VolumeInfoParserTests : IDisposable
 
         using var context = _dbContextFactory.CreateDbContext();
         var volume = await context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .FirstOrDefaultAsync(v => v.Title == "Volume 1", TestContext.Current.CancellationToken);
 
         Assert.NotNull(volume);
         Assert.Equal("Updated description", volume.Description);
         Assert.Equal("https://example.com/volume1-new", volume.PurchaseUrl);
         Assert.Equal(18, volume.AgeRestriction);
-        Assert.Equal(SeriesStatus.Completed, volume.Series!.Status);
-        Assert.Equal(5, volume.Series.TotalVolumes);
+        Assert.Equal(SeriesStatus.Completed, volume.VolumeGroup!.Series!.Status);
+        Assert.Equal(5, volume.VolumeGroup.Series.TotalVolumes);
     }
 
     [Fact]
@@ -359,11 +361,12 @@ public class VolumeInfoParserTests : IDisposable
 
         using var context = _dbContextFactory.CreateDbContext();
         var volume = await context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .FirstOrDefaultAsync(v => v.Title == "One Shot", TestContext.Current.CancellationToken);
 
         Assert.NotNull(volume);
-        Assert.Equal(SeriesStatus.OneShot, volume.Series!.Status);
+        Assert.Equal(SeriesStatus.OneShot, volume.VolumeGroup!.Series!.Status);
     }
 
     [Fact]
@@ -640,7 +643,7 @@ public class VolumeInfoParserTests : IDisposable
         Assert.Equal(1, seriesCount);
 
         var volumes = await context.Volumes
-            .Where(v => v.Series!.Title == "Shared Series")
+            .Where(v => v.VolumeGroup!.Series!.Title == "Shared Series")
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(2, volumes.Count);
@@ -1000,7 +1003,7 @@ public class VolumeInfoParserTests : IDisposable
         // Assert
         using var context = _dbContextFactory.CreateDbContext();
         var volume = await context.Volumes
-            .FirstOrDefaultAsync(v => v.Title == "Volume 1" && v.Series!.Title == "Description Series", TestContext.Current.CancellationToken);
+            .FirstOrDefaultAsync(v => v.Title == "Volume 1" && v.VolumeGroup!.Series!.Title == "Description Series", TestContext.Current.CancellationToken);
 
         Assert.NotNull(volume);
         Assert.Equal("Original description", volume.Description);
@@ -1103,12 +1106,13 @@ public class VolumeInfoParserTests : IDisposable
 
         using var context = _dbContextFactory.CreateDbContext();
         var volume = await context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .FirstOrDefaultAsync(v => v.Title == "Unpublished Volume", TestContext.Current.CancellationToken);
 
         Assert.NotNull(volume);
         Assert.False(volume.IsPublishedOnSite);
-        Assert.False(volume.Series!.IsPublishedOnSite);
+        Assert.False(volume.VolumeGroup!.Series!.IsPublishedOnSite);
     }
 
     [Fact]
@@ -1450,7 +1454,7 @@ public class VolumeInfoParserTests : IDisposable
 
         using var context = _dbContextFactory.CreateDbContext();
         var volumes = await context.Volumes
-            .Where(v => v.Series!.Title == "Multi Title Series" && v.Number == 1)
+            .Where(v => v.VolumeGroup!.Series!.Title == "Multi Title Series" && v.VolumeGroup.Number == 1)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(2, volumes.Count);
@@ -1843,10 +1847,9 @@ public class VolumeInfoParserTests : IDisposable
                 new Volume
                 {
                     Title = "Volume One",
-                    Number = 1,
+                    VolumeGroup = new VolumeGroup { Number = 1, Series = firstSeries },
                     ISBN = "shared-isbn",
                     PurchaseUrl = "https://example.com/volume-one",
-                    Series = firstSeries,
                     IsPublishedOnSite = true,
                     ReleaseDate = DateTimeOffset.UtcNow,
                     Type = VolumeType.Physical
@@ -1854,10 +1857,9 @@ public class VolumeInfoParserTests : IDisposable
                 new Volume
                 {
                     Title = "Volume Two",
-                    Number = 2,
+                    VolumeGroup = new VolumeGroup { Number = 2, Series = secondSeries },
                     ISBN = "shared-isbn",
                     PurchaseUrl = "https://example.com/volume-two",
-                    Series = secondSeries,
                     IsPublishedOnSite = true,
                     ReleaseDate = DateTimeOffset.UtcNow.AddDays(-1),
                     Type = VolumeType.Physical
@@ -1897,12 +1899,13 @@ public class VolumeInfoParserTests : IDisposable
         using var assertContext = _dbContextFactory.CreateDbContext();
         var volumes = await assertContext.Volumes
             .IgnoreQueryFilters()
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .Where(v => v.ISBN == "shared-isbn")
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(3, volumes.Count);
-        Assert.Contains(volumes, v => v.Series!.Title == "Brand New Series" && v.Number == 3 && v.Title == "Brand New Volume");
+        Assert.Contains(volumes, v => v.VolumeGroup!.Series!.Title == "Brand New Series" && v.VolumeGroup.Number == 3 && v.Title == "Brand New Volume");
     }
 
     [Fact]
@@ -1940,10 +1943,9 @@ public class VolumeInfoParserTests : IDisposable
                 new Volume
                 {
                     Title = "Other Volume",
-                    Number = 1,
+                    VolumeGroup = new VolumeGroup { Number = 1, Series = otherSeries },
                     ISBN = "shared-isbn",
                     PurchaseUrl = "https://example.com/other-volume",
-                    Series = otherSeries,
                     IsPublishedOnSite = true,
                     ReleaseDate = DateTimeOffset.UtcNow,
                     Type = VolumeType.Physical
@@ -1951,10 +1953,9 @@ public class VolumeInfoParserTests : IDisposable
                 new Volume
                 {
                     Title = "Matched Volume",
-                    Number = 2,
+                    VolumeGroup = new VolumeGroup { Number = 2, Series = matchedSeries },
                     ISBN = "shared-isbn",
                     PurchaseUrl = "https://example.com/matched-volume",
-                    Series = matchedSeries,
                     IsPublishedOnSite = true,
                     ReleaseDate = DateTimeOffset.UtcNow.AddDays(-1),
                     Type = VolumeType.Physical,
@@ -1995,18 +1996,19 @@ public class VolumeInfoParserTests : IDisposable
         using var assertContext = _dbContextFactory.CreateDbContext();
         var volumes = await assertContext.Volumes
             .IgnoreQueryFilters()
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .Where(v => v.ISBN == "shared-isbn")
             .ToListAsync(TestContext.Current.CancellationToken);
 
         Assert.Equal(2, volumes.Count);
 
-        var matchedVolume = Assert.Single(volumes, v => v.Series!.Title == "Matched Series" && v.Number == 2 && v.Title == "Matched Volume");
+        var matchedVolume = Assert.Single(volumes, v => v.VolumeGroup!.Series!.Title == "Matched Series" && v.VolumeGroup.Number == 2 && v.Title == "Matched Volume");
         Assert.Equal("Updated description", matchedVolume.Description);
         Assert.Equal("https://example.com/matched-volume-updated", matchedVolume.PurchaseUrl);
         Assert.Equal(18, matchedVolume.AgeRestriction);
-        Assert.Equal(SeriesStatus.Completed, matchedVolume.Series!.Status);
-        Assert.Equal(5, matchedVolume.Series.TotalVolumes);
+        Assert.Equal(SeriesStatus.Completed, matchedVolume.VolumeGroup!.Series!.Status);
+        Assert.Equal(5, matchedVolume.VolumeGroup.Series.TotalVolumes);
     }
 
     [Fact]
@@ -2070,8 +2072,9 @@ public class VolumeInfoParserTests : IDisposable
         using var assertContext = _dbContextFactory.CreateDbContext();
         var volumes = await assertContext.Volumes
             .IgnoreQueryFilters()
-            .Include(v => v.Series)
-            .Where(v => v.Series!.Title == "Duplicate Check Series" && v.Number == 1)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+            .Where(v => v.VolumeGroup!.Series!.Title == "Duplicate Check Series" && v.VolumeGroup.Number == 1)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         var volume = Assert.Single(volumes);
@@ -2138,13 +2141,14 @@ public class VolumeInfoParserTests : IDisposable
         using var assertContext = _dbContextFactory.CreateDbContext();
         var volumes = await assertContext.Volumes
             .IgnoreQueryFilters()
-            .Include(v => v.Series)
-            .Where(v => v.Series!.Title == "Series Number Match" && v.Number == 2)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+            .Where(v => v.VolumeGroup!.Series!.Title == "Series Number Match" && v.VolumeGroup.Number == 2)
             .ToListAsync(TestContext.Current.CancellationToken);
 
         var volume = Assert.Single(volumes);
         Assert.Equal("Updated", volume.Description);
-        Assert.Equal(SeriesStatus.Completed, volume.Series!.Status);
+        Assert.Equal(SeriesStatus.Completed, volume.VolumeGroup!.Series!.Status);
     }
 
     [Fact]
@@ -2234,7 +2238,8 @@ public class VolumeInfoParserTests : IDisposable
         // Assert
         using var context = _dbContextFactory.CreateDbContext();
         var volume = await context.Volumes
-            .Include(v => v.Series)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
             .FirstOrDefaultAsync(v => v.Title == "First Party URL Volume", TestContext.Current.CancellationToken);
 
         Assert.NotNull(volume);

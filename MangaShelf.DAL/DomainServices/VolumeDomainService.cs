@@ -76,7 +76,7 @@ public class VolumeDomainService : BaseDomainService<Volume>, IVolumeDomainServi
             .Include(v => v.VolumeGroup)
                 .ThenInclude(vg => vg!.Series)
                     .ThenInclude(s => s!.Publisher)
-                    .ThenInclude(p => p.Country)
+                        .ThenInclude(p => p.Country)
             .Include(v => v.VolumeGroup)
                 .ThenInclude(vg => vg!.Series)
                     .ThenInclude(s => s!.Authors);

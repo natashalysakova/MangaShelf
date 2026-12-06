@@ -18,7 +18,8 @@ public class VolumeHistoryService : IVolumeHistoryService
 
         var histories = await context.VolumeHistory
             .Include(vh => vh.Volume)
-                .ThenInclude(v => v!.Series)
+                .ThenInclude(v => v!.VolumeGroup)
+                    .ThenInclude(g => g.Series)
             .Where(vh => vh.Timestamp.Date >= from && vh.Timestamp.Date <= to)
             .ToListAsync(cancellationToken);
 
