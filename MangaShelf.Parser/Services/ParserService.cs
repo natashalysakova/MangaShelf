@@ -240,6 +240,8 @@ public class ParserService : IParseService
 
     public async Task RunParseJob(Guid jobId, CancellationToken token)
     {
+        _logger.LogDebug($"Parsing job {jobId}");
+
         var job = await _parserReadService.GetJobById(jobId, token);
         if (job == null)
         {

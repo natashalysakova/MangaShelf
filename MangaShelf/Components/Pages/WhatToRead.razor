@@ -256,7 +256,10 @@
                     .Take(index)
                     .Any(previous => previous.Progress is { IsOwned: true } or { HasStartedReading: true });
 
-                if (entry.Progress?.IsOwned != true && entry.Progress?.IsGone != true && hasPriorProgress)
+                if (entry.Progress?.IsOwned != true
+                    && entry.Progress?.IsGone != true
+                    && entry.Progress?.IsPreorder != true
+                    && hasPriorProgress)
                 {
                     missingForSeries.Add(entry.Volume);
                 }

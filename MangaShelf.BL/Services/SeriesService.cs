@@ -45,7 +45,10 @@ public class SeriesService : ISeriesService
             .AsNoTracking()
             .Include(s => s.Authors)
             .Include(s => s.Publisher)
-            .Include(s => s.Volumes)
+            .Include(s => s.VolumeGroups)
+                .ThenInclude(g => g.Series)
+            .Include(s => s.VolumeGroups)
+                .ThenInclude(g => g.Variants)
             .Where(s =>
                 EF.Functions.Like(s.Title, $"%{normalizedSearchTerm}%") ||
                 (s.OriginalTitle != null && EF.Functions.Like(s.OriginalTitle, $"%{normalizedSearchTerm}%")))
@@ -68,7 +71,9 @@ public class SeriesService : ISeriesService
             PublisherId = s.PublisherId,
             Publisher = s.Publisher?.ToDto() ?? new PublisherSimpleDto { Name = string.Empty },
             Authors = s.Authors.Select(a => a.Name).ToList(),
-            Volumes = s.Volumes.OrderBy(v => v.Number).Select(v => v.ToDto()).ToList()
+            Volumes = s.VolumeGroups.SelectMany(g => g.Variants)
+                .OrderBy(v => v.VolumeGroup!.Number)
+                .Select(v => v.ToDto()).ToList()
         }).ToList();
     }
 
@@ -89,7 +94,8 @@ public class SeriesService : ISeriesService
         var series = await context.Series
             .Include(s => s.Authors)
             .Include(s => s.Publisher)
-            .Include(s => s.Volumes)
+            .Include(s => s.VolumeGroups)
+                .ThenInclude(g => g.Variants)
             .OrderBy(s => s.Title)
             .ToListAsync(token);
 
@@ -108,7 +114,9 @@ public class SeriesService : ISeriesService
             PublisherId = s.PublisherId,
             Publisher = s.Publisher?.ToDto() ?? new PublisherSimpleDto { Name = string.Empty },
             Authors = s.Authors.Select(a => a.Name).ToList(),
-            Volumes = s.Volumes.OrderBy(v => v.Number).Select(v => v.ToDto()).ToList()
+            Volumes = s.VolumeGroups.SelectMany(g => g.Variants)
+                .OrderBy(v => v.VolumeGroup!.Number)
+                .Select(v => v.ToDto()).ToList()
         });
     }
 
@@ -148,7 +156,8 @@ public class SeriesService : ISeriesService
         await using var context = await _contextFactory.CreateDbContextAsync(token);
 
         var series = await context.Series
-            .Include(s => s.Volumes)
+            .Include(s => s.VolumeGroups)
+                .ThenInclude(g => g.Variants)
             .FirstOrDefaultAsync(s => s.Id == seriesId, token);
 
         if (series is null)
@@ -157,7 +166,8 @@ public class SeriesService : ISeriesService
             return;
         }
 
-        context.RemoveRange(series.Volumes);
+        context.RemoveRange(series.VolumeGroups.SelectMany(g => g.Variants));
+        context.RemoveRange(series.VolumeGroups);
         context.Remove(series);
 
         await context.SaveChangesAsync(token);

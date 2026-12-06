@@ -23,10 +23,12 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var result = context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Authors)
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Publisher)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(g => g.Series)
+                    .ThenInclude(s => s!.Authors)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Publisher)
             .Include(v => v.Likes)
             .Where(x => x.IsPublishedOnSite)
             .Filter(paginationOptions);
@@ -109,8 +111,8 @@ public class VolumeService(
         if (!sortDefinitions.Any())
         {
             result = result
-                .OrderBy(x => x.Series.Title)
-                    .ThenBy(x => x.Number);
+                .OrderBy(x => x.VolumeGroup!.Series!.Title)
+                    .ThenBy(x => x.VolumeGroup!.Number);
         }
 
         var resultList = await result.ToListAsync();
@@ -185,11 +187,183 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var volumes = context.Volumes
-            .Include(v => v.Series)
-            .Where(v => v.Series.Id == seriesId && v.IsPublishedOnSite)
-            .OrderBy(v => v.Number);
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(g => g.Series)
+            .Where(v => v.VolumeGroup!.Series.Id == seriesId && v.IsPublishedOnSite)
+            .OrderBy(v => v.VolumeGroup.Number);
 
         return await volumes.Select(v => v.ToDto()).ToListAsync(token);
+    }
+
+    public async Task<IEnumerable<CardVolumeDto>> GetVolumeVariants(Guid volumeId, CancellationToken token = default)
+    {
+        using var context = dbContextFactory.CreateDbContext();
+
+        var groupId = await context.Volumes
+            .Where(volume => volume.Id == volumeId)
+            .Select(volume => (Guid?)volume.VolumeGroupId)
+            .FirstOrDefaultAsync(token);
+
+        if (groupId is null)
+            return [];
+
+        var variants = context.Volumes
+            .Include(volume => volume.VolumeGroup)
+                .ThenInclude(group => group!.Series)
+            .Where(volume => volume.VolumeGroupId == groupId.Value
+                && volume.Id != volumeId
+                && volume.IsPublishedOnSite)
+            .OrderBy(volume => volume.Title);
+
+        return await variants.Select(volume => volume.ToDto()).ToListAsync(token);
+    }
+
+    public async Task<IReadOnlyList<VolumeGroupSelectionDto>> SearchVolumeGroupsAsync(Guid volumeId, string? searchTerm, CancellationToken token = default)
+    {
+        var normalizedSearchTerm = searchTerm?.Trim();
+        if (string.IsNullOrWhiteSpace(normalizedSearchTerm))
+        {
+            return [];
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var currentGroupId = await context.Volumes
+            .Where(volume => volume.Id == volumeId)
+            .Select(volume => (Guid?)volume.VolumeGroupId)
+            .FirstOrDefaultAsync(token);
+
+        if (currentGroupId is null)
+        {
+            return [];
+        }
+
+        var pattern = $"%{normalizedSearchTerm}%";
+        var groups = context.VolumeGroups
+            .AsNoTracking()
+            .Where(group => group.Id != currentGroupId.Value && group.Series != null &&
+                (EF.Functions.Like(group.Series.Title, pattern) ||
+                 (group.Series.OriginalTitle != null && EF.Functions.Like(group.Series.OriginalTitle, pattern))));
+
+        if (int.TryParse(normalizedSearchTerm, out var number))
+        {
+            groups = context.VolumeGroups
+                .AsNoTracking()
+                .Where(group => group.Id != currentGroupId.Value && group.Series != null &&
+                    (group.Series.Title.Contains(normalizedSearchTerm) ||
+                     (group.Series.OriginalTitle != null && group.Series.OriginalTitle.Contains(normalizedSearchTerm)) ||
+                     group.Number == number));
+        }
+
+        return await groups
+            .OrderBy(group => group.Series!.Title)
+            .ThenBy(group => group.Number)
+            .Take(20)
+            .Select(group => new VolumeGroupSelectionDto
+            {
+                Id = group.Id,
+                SeriesTitle = group.Series!.Title,
+                Number = group.Number,
+                FirstVolumeTitle = group.Variants
+                    .OrderBy(volume => volume.CreatedAt)
+                    .ThenBy(volume => volume.Id)
+                    .Select(volume => volume.Title)
+                    .FirstOrDefault(),
+                VariantCount = group.Variants.Count
+            })
+            .ToListAsync(token);
+    }
+
+    public async Task<bool> RelinkVolumeVariantAsync(Guid volumeId, Guid targetVolumeGroupId, CancellationToken token = default)
+    {
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
+        var targetGroupExists = await context.VolumeGroups.AnyAsync(group => group.Id == targetVolumeGroupId, token);
+
+        if (volume is null || !targetGroupExists || volume.VolumeGroupId == targetVolumeGroupId)
+        {
+            logger.LogWarning("Unable to relink volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
+            return false;
+        }
+
+        volume.VolumeGroupId = targetVolumeGroupId;
+        await context.SaveChangesAsync(token);
+        logger.LogInformation("Relinked volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
+        return true;
+    }
+
+    public async Task<bool> CreateVolumeGroupAndRelinkAsync(Guid volumeId, VolumeGroupMoveRequestDto request, string createdBy, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (request.Number < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(request.Number), "Volume number cannot be negative.");
+        }
+
+        if (string.IsNullOrWhiteSpace(createdBy))
+        {
+            throw new ArgumentException("Creator is required.", nameof(createdBy));
+        }
+
+        var creatingNewSeries = !string.IsNullOrWhiteSpace(request.NewSeriesTitle);
+        if (request.SeriesId.HasValue == creatingNewSeries ||
+            (creatingNewSeries != request.PublisherId.HasValue) ||
+            request.TargetGroupId.HasValue)
+        {
+            throw new InvalidOperationException("Select an existing series or provide a new series title and publisher.");
+        }
+
+        await using var context = await dbContextFactory.CreateDbContextAsync(token);
+        var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
+        if (volume is null)
+        {
+            logger.LogWarning("Unable to create a volume group for missing volume {VolumeId}", volumeId);
+            return false;
+        }
+
+        Series series;
+        if (request.SeriesId.HasValue)
+        {
+            var existingSeries = await context.Series.FirstOrDefaultAsync(item => item.Id == request.SeriesId.Value, token);
+            if (existingSeries is null)
+            {
+                logger.LogWarning("Unable to create a volume group for missing series {SeriesId}", request.SeriesId);
+                return false;
+            }
+
+            series = existingSeries;
+        }
+        else
+        {
+            var publisher = await context.Publishers.FirstOrDefaultAsync(item => item.Id == request.PublisherId!.Value, token);
+            if (publisher is null)
+            {
+                logger.LogWarning("Unable to create a series with missing publisher {PublisherId}", request.PublisherId);
+                return false;
+            }
+
+            series = new Series
+            {
+                Title = request.NewSeriesTitle!.Trim(),
+                Publisher = publisher,
+                CreatedBy = createdBy
+            };
+            context.Series.Add(series);
+        }
+
+        var group = new VolumeGroup
+        {
+            Number = request.Number,
+            Series = series,
+            CreatedBy = createdBy
+        };
+
+        context.VolumeGroups.Add(group);
+        volume.VolumeGroup = group;
+
+        await context.SaveChangesAsync(token);
+        logger.LogInformation("Created volume group {VolumeGroupId} and relinked volume {VolumeId}", group.Id, volumeId);
+        return true;
     }
 
     public async Task<bool> ChangePublishedStatus(Guid volumeId, CancellationToken token = default)
@@ -498,7 +672,10 @@ public class VolumeService(
     public async Task<CardVolumeDto> GetVolumeCardById(Guid volumeId, CancellationToken token = default)
     {
         var context = dbContextFactory.CreateDbContext();
-        var volume = await context.Volumes.Include(x => x.Series).FirstAsync(x => x.Id == volumeId);
+        var volume = await context.Volumes
+            .Include(x => x.VolumeGroup)
+                .ThenInclude(x => x!.Series)
+            .FirstAsync(x => x.Id == volumeId);
         return volume.ToDto();
     }
 
@@ -506,10 +683,12 @@ public class VolumeService(
     {
         var context = dbContextFactory.CreateDbContext();
         var volume = context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Authors)
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Publisher)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Authors)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Publisher)
             .FirstOrDefault(v => v.Id == volumeId);
 
         if (volume == null)
@@ -530,17 +709,19 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var volume = context.Volumes
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Authors)
-            .Include(v => v.Series)
-                .ThenInclude(s => s!.Publisher)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Authors)
+            .Include(v => v.VolumeGroup)
+                .ThenInclude(vg => vg!.Series)
+                    .ThenInclude(s => s!.Publisher)
             .FirstOrDefault(v => v.Id == volumeDto.Id);
         if (volume == null)
         {
             throw new Exception("Volume not found");
         }
 
-        if (volume.SeriesId != volumeDto.SeriesId)
+        if (volume.VolumeGroup!.SeriesId != volumeDto.SeriesId)
         {
             var reassignedSeries = context.Series
                 .Include(s => s.Authors)
@@ -552,8 +733,8 @@ public class VolumeService(
                 throw new Exception("Series not found");
             }
 
-            volume.Series = reassignedSeries;
-            volume.SeriesId = reassignedSeries.Id;
+            volume.VolumeGroup.Series = reassignedSeries;
+            volume.VolumeGroup.SeriesId = reassignedSeries.Id;
         }
 
         var date = volumeDto.ReleaseDate!.Value;
@@ -562,29 +743,29 @@ public class VolumeService(
         volume.ReleaseDate = new DateTimeOffset(date, offset);
         volume.PreorderStart = volumeDto.PreorderStart;
         volume.Title = volumeDto.Title;
-        volume.Number = volumeDto.Number;
+        volume.VolumeGroup.Number = volumeDto.Number;
         volume.ISBN = VolumeHelper.NormalizedIsbn(volumeDto.ISBN);
         volume.AgeRestriction = volumeDto.AgeRestriction;
         volume.Description = volumeDto.Description;
 
-        volume.Series!.Title = volumeDto.SeriesTitle;
-        volume.Series.OriginalTitle = volumeDto.SeriesOriginalTitle;
-        volume.Series.TotalVolumes = volumeDto.SeriesTotalVolumes;
-        volume.Series.Status = volumeDto.SeriesStatus;
-        volume.Series.Type = volumeDto.SeriesType;
+        volume.VolumeGroup.Series!.Title = volumeDto.SeriesTitle;
+        volume.VolumeGroup.Series.OriginalTitle = volumeDto.SeriesOriginalTitle;
+        volume.VolumeGroup.Series.TotalVolumes = volumeDto.SeriesTotalVolumes;
+        volume.VolumeGroup.Series.Status = volumeDto.SeriesStatus;
+        volume.VolumeGroup.Series.Type = volumeDto.SeriesType;
 
         volume.Type = volumeDto.Type;
 
         UpdateAuthors(volumeDto, volume);
 
-        volume.SeriesId = volume.Series.Id;
+        volume.VolumeGroup.SeriesId = volume.VolumeGroup.Series.Id;
 
-        if (!string.IsNullOrWhiteSpace(volume.Series.PublicId))
+        if (!string.IsNullOrWhiteSpace(volume.VolumeGroup.Series.PublicId))
         {
-            volumeDto.SeriesPublicId = volume.Series.PublicId;
+            volumeDto.SeriesPublicId = volume.VolumeGroup.Series.PublicId;
         }
 
-        volumeDto.SeriesId = volume.Series.Id;
+        volumeDto.SeriesId = volume.VolumeGroup.Series.Id;
 
         await context.SaveChangesAsync(token);
 
@@ -593,7 +774,8 @@ public class VolumeService(
 
     private static void UpdateAuthors(VolumeEditDto volumeDto, Volume volume)
     {
-        var existingAuthors = volume.Series.Authors.ToList();
+        var series = volume.VolumeGroup!.Series!;
+        var existingAuthors = series.Authors.ToList();
         var updatedAuthors = volumeDto.SeriesAuthors.Select(a => new Author { Name = a.Name }).ToList();
 
         // Remove authors that are no longer associated
@@ -601,7 +783,7 @@ public class VolumeService(
         {
             if (!updatedAuthors.Any(a => a.Name == existingAuthor.Name))
             {
-                volume.Series.Authors.Remove(existingAuthor);
+                series.Authors.Remove(existingAuthor);
             }
         }
 
@@ -610,7 +792,7 @@ public class VolumeService(
         {
             if (!existingAuthors.Any(a => a.Name == updatedAuthor.Name))
             {
-                volume.Series.Authors.Add(updatedAuthor);
+                series.Authors.Add(updatedAuthor);
             }
         }
     }
@@ -630,7 +812,8 @@ public class VolumeService(
         var ownerships = await context.Ownerships
             .Where(o => o.UserId == user.Id)
             .Include(o => o.Volume)
-                .ThenInclude(v => v!.Series)
+                .ThenInclude(v => v.VolumeGroup)
+                    .ThenInclude(g => g.Series)
             .OrderByDescending(o => o.Date)
             .ToListAsync(token);
 
@@ -681,9 +864,9 @@ public class VolumeService(
                 || volume.Readers.Any(reading => reading.UserId == userId.Value))
             .Select(volume => new UserVolumeProgressDto
             {
-                SeriesId = volume.SeriesId,
+                SeriesId = volume.VolumeGroup!.SeriesId,
                 VolumeId = volume.Id,
-                Number = volume.Number,
+                Number = volume.VolumeGroup.Number,
                 IsOwned = volume.Owners
                     .Where(ownership => ownership.UserId == userId.Value)
                     .OrderByDescending(ownership => ownership.Date)
@@ -694,6 +877,11 @@ public class VolumeService(
                     .OrderByDescending(ownership => ownership.Date)
                     .Select(ownership => (VolumeStatus?)ownership.Status)
                     .FirstOrDefault() == VolumeStatus.Gone,
+                IsPreorder = volume.Owners
+                    .Where(ownership => ownership.UserId == userId.Value)
+                    .OrderByDescending(ownership => ownership.Date)
+                    .Select(ownership => (VolumeStatus?)ownership.Status)
+                    .FirstOrDefault() == VolumeStatus.Preorder,
                 HasStartedReading = volume.Readers.Any(reading => reading.UserId == userId.Value
                     && reading.Status != ReadingStatus.PlanToRead),
                 IsPlanned = volume.Readers
@@ -730,7 +918,8 @@ public class VolumeService(
         var volumes = await context.Volumes
             .AsNoTracking()
             .Where(volume => volumeIds.Contains(volume.Id))
-            .Include(volume => volume.Series)
+            .Include(volume => volume.VolumeGroup)
+                .ThenInclude(group => group!.Series)
             .ToListAsync(token);
 
         return volumes.Select(v => v.ToDto());
@@ -831,7 +1020,7 @@ public class VolumeService(
         {
             var searchTerm = filterOptions.SearchTerm.Trim();
             var fullTitle = ownership.Volume?.GetFullVolumeName() ?? string.Empty;
-            var number = ownership.Volume?.Number?.ToString() ?? string.Empty;
+            var number = ownership.Volume?.VolumeGroup?.Number?.ToString() ?? string.Empty;
 
             if (!fullTitle.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) &&
                 !number.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
@@ -867,7 +1056,8 @@ public class VolumeService(
         using var context = dbContextFactory.CreateDbContext();
 
         var volume = await context.Volumes
-            .Include(x => x.Series)
+            .Include(x => x.VolumeGroup)
+                .ThenInclude(group => group!.Series)
             .SingleOrDefaultAsync(x => x.PublicId == publicId);
         
         if(volume == null)
@@ -878,7 +1068,7 @@ public class VolumeService(
         return new VolumeTitle()
         {
             FullTitle = volume.GetFullVolumeName(),
-            OriginalTitle = volume.Series!.OriginalTitle
+            OriginalTitle = volume.VolumeGroup!.Series!.OriginalTitle
         };
     }
 

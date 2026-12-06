@@ -18,6 +18,15 @@ public class NashaIdeaParser : BaseParser
 
     public override string VolumeTitleSelector => "h1.product_title";
 
+    public override bool CanParse(string url)
+    {
+        if(url.StartsWith(SiteUrl, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return false;
+    }
     protected override string? GetAuthors(IDocument document)
     {
         return null;

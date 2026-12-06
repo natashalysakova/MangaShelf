@@ -8,32 +8,6 @@ using Microsoft.Extensions.Logging;
 
 namespace MangaShelf.BL.Parsers;
 
-public class MolfarArtbookParser : MolfarParser
-{
-    public override string CatalogUrl => "/catalog/artbooks";
-    public MolfarArtbookParser(ILogger<MolfarArtbookParser> logger, IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
-    {
-    }
-
-    protected override SeriesType GetSeriesType(IDocument document)
-    {
-        return SeriesType.Artbook;
-    }
-}
-
-public class MolfarRanobeParser : MolfarParser
-{
-    public override string CatalogUrl => "/catalog/light-novels";
-    public MolfarRanobeParser(ILogger<MolfarRanobeParser> logger, IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
-    {
-    }
-
-    protected override SeriesType GetSeriesType(IDocument document)
-    {
-        return SeriesType.LightNovel;
-    }
-}
-
 public class MolfarParser : BaseParser
 {
     public MolfarParser(ILogger<BaseParser> logger, IHtmlDownloader htmlDownloader) : base(logger, htmlDownloader)
@@ -61,6 +35,11 @@ public class MolfarParser : BaseParser
     protected override int? GetAgeRestriction(IDocument document)
     {
         return null;
+    }
+
+    public override bool CanParse(string url)
+    {
+        return url.StartsWith(SiteUrl + CatalogUrl, StringComparison.OrdinalIgnoreCase);
     }
 
     private static string? GetFromTable(IDocument document, string fieldName)

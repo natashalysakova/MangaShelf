@@ -55,7 +55,8 @@ public class UserLibraryService : IUserLibraryService
 
         var result = await dbContext.Ownerships
             .Include(x=>x.Volume)
-                .ThenInclude(v => v.Series)
+                .ThenInclude(v => v.VolumeGroup)
+                    .ThenInclude(g => g.Series)
             .Include(x => x.Volume)
                 .ThenInclude(v => v.History)
             .Where(x=> latestPreorderIds.Contains(x.Id))
@@ -63,7 +64,8 @@ public class UserLibraryService : IUserLibraryService
         
         var everPreordered = await dbContext.Ownerships
             .Include(x => x.Volume)
-                .ThenInclude(v => v.Series)
+                .ThenInclude(v => v.VolumeGroup)
+                    .ThenInclude(g => g.Series)
             .Include(x => x.Volume)
                 .ThenInclude(v => v.History)
             .Where(x => x.UserId == user.Id && x.Status == VolumeStatus.Preorder)
