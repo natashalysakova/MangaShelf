@@ -1058,7 +1058,16 @@ namespace MangaShelf.Localization.Resources.Components {
                 return ResourceManager.GetString("SelectedFile", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select file.
+        /// </summary>
+        public static string SelectFile {
+            get {
+                return ResourceManager.GetString("SelectFile", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Select Image.
         /// </summary>

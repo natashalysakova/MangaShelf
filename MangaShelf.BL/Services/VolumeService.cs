@@ -274,15 +274,17 @@ public class VolumeService(
     {
         await using var context = await dbContextFactory.CreateDbContextAsync(token);
         var volume = await context.Volumes.FirstOrDefaultAsync(item => item.Id == volumeId, token);
-        var targetGroupExists = await context.VolumeGroups.AnyAsync(group => group.Id == targetVolumeGroupId, token);
+        var targetGroup = await context.VolumeGroups.FirstOrDefaultAsync(group => group.Id == targetVolumeGroupId, token);
 
-        if (volume is null || !targetGroupExists || volume.VolumeGroupId == targetVolumeGroupId)
+        if (volume is null || targetGroup is null || volume.VolumeGroupId == targetVolumeGroupId)
         {
             logger.LogWarning("Unable to relink volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
             return false;
         }
 
-        volume.VolumeGroupId = targetVolumeGroupId;
+        var sourceGroupId = volume.VolumeGroupId;
+        volume.VolumeGroup = targetGroup;
+        await RemoveVolumeGroupIfEmptyAsync(context, sourceGroupId, volumeId, token);
         await context.SaveChangesAsync(token);
         logger.LogInformation("Relinked volume {VolumeId} to volume group {VolumeGroupId}", volumeId, targetVolumeGroupId);
         return true;
@@ -355,12 +357,35 @@ public class VolumeService(
             CreatedBy = createdBy
         };
 
+        var sourceGroupId = volume.VolumeGroupId;
         context.VolumeGroups.Add(group);
         volume.VolumeGroup = group;
 
+        await RemoveVolumeGroupIfEmptyAsync(context, sourceGroupId, volumeId, token);
         await context.SaveChangesAsync(token);
         logger.LogInformation("Created volume group {VolumeGroupId} and relinked volume {VolumeId}", group.Id, volumeId);
         return true;
+    }
+
+    private async Task RemoveVolumeGroupIfEmptyAsync(
+        MangaDbContext context,
+        Guid sourceGroupId,
+        Guid movedVolumeId,
+        CancellationToken token)
+    {
+        var hasOtherVariants = await context.Volumes.AnyAsync(
+            volume => volume.VolumeGroupId == sourceGroupId && volume.Id != movedVolumeId,
+            token);
+        if (hasOtherVariants)
+        {
+            return;
+        }
+
+        var sourceGroup = await context.VolumeGroups.FirstOrDefaultAsync(group => group.Id == sourceGroupId, token);
+        if (sourceGroup is not null)
+        {
+            context.VolumeGroups.Remove(sourceGroup);
+        }
     }
 
     public async Task<bool> ChangePublishedStatus(Guid volumeId, CancellationToken token = default)

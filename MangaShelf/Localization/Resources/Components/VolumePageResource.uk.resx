@@ -543,6 +543,9 @@
   <data name="SelectImage" xml:space="preserve">
     <value>Обрати зображення</value>
   </data>
+  <data name="SelectFile" xml:space="preserve">
+    <value>Вибрати файл</value>
+  </data>
   <data name="SelectedFile" xml:space="preserve">
     <value>Обрано файл</value>
   </data>

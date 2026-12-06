@@ -77,7 +77,16 @@ namespace MangaShelf.Localization.Resources {
                 return ResourceManager.GetString("AccountSettings", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add author.
+        /// </summary>
+        public static string AddAuthor {
+            get {
+                return ResourceManager.GetString("AddAuthor", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Add to library.
         /// </summary>

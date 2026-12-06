@@ -354,6 +354,9 @@
   <data name="SelectImage" xml:space="preserve">
     <value>Select Image</value>
   </data>
+  <data name="SelectFile" xml:space="preserve">
+    <value>Select file</value>
+  </data>
   <data name="SelectedFile" xml:space="preserve">
     <value>Selected file</value>
   </data>

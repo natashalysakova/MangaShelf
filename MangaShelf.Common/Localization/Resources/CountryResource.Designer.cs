@@ -61,7 +61,7 @@ namespace MangaShelf.Common.Localization.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to Ukraine.
         /// </summary>
         public static string Ukraine {
             get {

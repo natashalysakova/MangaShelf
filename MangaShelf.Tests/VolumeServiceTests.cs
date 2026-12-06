@@ -225,6 +225,41 @@ public class VolumeServiceTests
         await using var verifyContext = factory.CreateDbContext();
         var updatedVolume = await verifyContext.Volumes.SingleAsync(item => item.Id == volume.Id);
         Assert.Equal(targetGroup.Id, updatedVolume.VolumeGroupId);
+        Assert.False(await verifyContext.VolumeGroups.AnyAsync(group => group.Id == sourceGroup.Id));
+    }
+
+    [Fact]
+    public async Task RelinkVolumeVariantAsync_KeepsSourceGroupWhenOtherVariantsRemain()
+    {
+        var options = new DbContextOptionsBuilder<MangaDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var factory = new TestDbContextFactory(options);
+        var series = new Series { Id = Guid.NewGuid(), Title = "Relink Series" };
+        var sourceGroup = new VolumeGroup { Id = Guid.NewGuid(), Number = 1, SeriesId = series.Id, Series = series };
+        var targetGroup = new VolumeGroup { Id = Guid.NewGuid(), Number = 2, SeriesId = series.Id, Series = series };
+        var volume = CreateVolume(sourceGroup, "Variant", true);
+        var remainingVariant = CreateVolume(sourceGroup, "Remaining Variant", true);
+
+        await using (var context = factory.CreateDbContext())
+        {
+            context.Volumes.AddRange(volume, remainingVariant);
+            context.VolumeGroups.Add(targetGroup);
+            await context.SaveChangesAsync();
+        }
+
+        var service = new VolumeService(
+            Mock.Of<ILogger<VolumeService>>(),
+            factory,
+            Mock.Of<IImageManager>());
+
+        var moved = await service.RelinkVolumeVariantAsync(volume.Id, targetGroup.Id);
+
+        Assert.True(moved);
+        await using var verifyContext = factory.CreateDbContext();
+        Assert.True(await verifyContext.VolumeGroups.AnyAsync(group => group.Id == sourceGroup.Id));
+        var unchangedVariant = await verifyContext.Volumes.SingleAsync(item => item.Id == remainingVariant.Id);
+        Assert.Equal(sourceGroup.Id, unchangedVariant.VolumeGroupId);
     }
 
     [Fact]
@@ -291,6 +326,7 @@ public class VolumeServiceTests
         var updatedVolume = await verifyContext.Volumes.Include(item => item.VolumeGroup).SingleAsync(item => item.Id == volume.Id);
         Assert.Equal(targetSeries.Id, updatedVolume.VolumeGroup!.SeriesId);
         Assert.Null(updatedVolume.VolumeGroup.Number);
+        Assert.False(await verifyContext.VolumeGroups.AnyAsync(group => group.Id == sourceGroup.Id));
     }
 
     [Fact]

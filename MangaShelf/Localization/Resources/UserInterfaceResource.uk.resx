@@ -882,4 +882,7 @@
   <data name="More" xml:space="preserve">
     <value>Більше...</value>
   </data>
+  <data name="AddAuthor" xml:space="preserve">
+    <value>Додати автора</value>
+  </data>
 </root>
