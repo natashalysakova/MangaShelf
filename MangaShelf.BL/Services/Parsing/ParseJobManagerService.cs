@@ -128,11 +128,12 @@ public class ParseJobManagerService : IParseJobManagerService
             var existingParser = await context.Parsers.FirstOrDefaultAsync(p => p.ParserName == parser.ParserName, token);
             if (existingParser is not null)
             {
-                if (_options.ResetNextRun)
+                existingParser.SupportsCrawling = parser.SupportsCrawling;
+
+                if (_options.ResetNextRun && existingParser.SupportsCrawling)
                 {
                     existingParser.NextRun = DateTimeOffset.Now;
                 }
-                existingParser.SupportsCrawling = parser.SupportsCrawling;
                 continue;
             }
 
@@ -140,7 +141,7 @@ public class ParseJobManagerService : IParseJobManagerService
             {
                 ParserName = parser.ParserName,
                 Status = ParserStatus.Idle,
-                NextRun = DateTimeOffset.Now,
+                NextRun = parser.SupportsCrawling ? DateTimeOffset.Now : default,
                 SupportsCrawling = parser.SupportsCrawling
             });
         }
