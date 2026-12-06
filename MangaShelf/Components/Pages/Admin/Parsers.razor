@@ -26,7 +26,7 @@
         @foreach (ParserStatusDto parser in statuses)
         {
             <MudItem Style="width: 250px;  height: auto;">
-                <MudPaper Class="p-4">
+                <MudPaper Class="p-4" MinHeight="220px">
                     @{
 
                         var color = parser.Status switch
@@ -64,10 +64,14 @@
                                 </ChildContent>
                             </MudProgressCircular>
                         }
-                        else if (parser.Status == ParserStatus.Idle)
+                        else if (parser.Status == ParserStatus.Idle && parser.CanBeRun)
                         {
-
                             <MudIconButton Class="@(parser.Status == ParserStatus.Idle ? "visible" : "hidden")" OnClick="(() => RunParser(parser.Id))" Size="Size.Large" Icon="@Icons.Material.Rounded.PlayArrow" Color="Color.Success" Disabled="@(!parser.IsActive || parsersPendingSubmission.Contains(parser.Id))"></MudIconButton>
+
+                        }
+                        else if (!parser.CanBeRun)
+                        {
+                            <MudIcon Size="Size.Large" Icon="@Icons.Material.Rounded.Timer" Color="Color.Success" Disabled="@(!parser.IsActive || parsersPendingSubmission.Contains(parser.Id))"></MudIcon>
                         }
                         else
                         {
@@ -148,10 +152,18 @@
             @{
                 bool isCancelling = jobsPendingCancellation.Contains(row.Id);
                 bool canCancel = (row.Status == RunStatus.Waiting || row.Status == RunStatus.Running || row.Status == RunStatus.GatheringVolumes) && !isCancelling;
+                bool isRetrying = jobsPendingRetry.Contains(row.Id);
+                bool canRetry = !row.Status.IsActive()
+                    && !string.IsNullOrWhiteSpace(row.Url)
+                    && row.Type is ParserRunType.SingleUrl or ParserRunType.Collection;
             }
             @if (canCancel || isCancelling)
             {
                 <MudIconButton Size="Size.Small" OnClick="(() => CancelJob(row.Id))" Icon="@Icons.Material.Rounded.Cancel" Color="Color.Error" Disabled="@isCancelling"></MudIconButton>
+            }
+            @if (canRetry || isRetrying)
+            {
+                <MudButton Size="Size.Small" OnClick="(() => RetryJob(row))" Color="Color.Primary" Disabled="@isRetrying">Retry</MudButton>
             }
         </MudTd>
         <MudTd DataLabel="Parser">@row.ParserStatus.ParserName</MudTd>
@@ -237,6 +249,7 @@
     private System.Timers.Timer countdownTimer;
     private Dictionary<Guid, string> countdownCache = new();
     private HashSet<Guid> jobsPendingCancellation = new();
+    private HashSet<Guid> jobsPendingRetry = new();
     private HashSet<Guid> parsersPendingSubmission = new();
 
     protected override async Task OnInitializedAsync()
@@ -444,6 +457,28 @@
 
             // Send cancellation request to server
             await jobManager.CancelJob(id.Value);
+        }
+    }
+
+    private async Task RetryJob(ParserJob job)
+    {
+        jobsPendingRetry.Add(job.Id);
+        StateHasChanged();
+
+        try
+        {
+            await jobManager.RetryJob(job.ParserStatus.ParserName, job.Type, job.Url!);
+            Snackbar.Add("Retry job submitted", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Failed to retry parser job {JobId}", job.Id);
+            Snackbar.Add($"Failed to retry parser job {job.Id}", Severity.Error);
+        }
+        finally
+        {
+            jobsPendingRetry.Remove(job.Id);
+            StateHasChanged();
         }
     }
 

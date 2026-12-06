@@ -17,5 +17,5 @@ public class ParserStatusDto
 
     public Guid? RunningJobId { get; set; }
 
-    public bool CanBeRun { get; }
+    public bool CanBeRun { get; set; }
 }
