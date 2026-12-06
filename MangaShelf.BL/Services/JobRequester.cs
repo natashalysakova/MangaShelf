@@ -12,29 +12,6 @@ public class JobRequester : IJobRequester
     }
 
     /// <summary>
-    /// Run parser for one url
-    /// </summary>
-    /// <param name="url"></param>
-    /// <param name="token"></param>
-    /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
-    public async Task<Guid> CreateSingleJob(string url, CancellationToken token = default)
-    {
-        using var scope = _serviceProvider.CreateScope();
-        var factory = scope.ServiceProvider.GetRequiredService<IParserFactory>();
-        var parser = factory.GetParsers().SingleOrDefault(p => p.CanParse(url));
-        if (parser == null)
-        {
-            throw new InvalidOperationException($"Url {url} does not supported");
-        }
-
-        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
-        var jobId = await parserService.CreateSingleJob(parser.ParserName, url, token);
-
-        return jobId;
-    }
-
-    /// <summary>
     /// Run one parser separately
     /// </summary>
     /// <param name="parserId"></param>
@@ -56,5 +33,24 @@ public class JobRequester : IJobRequester
         var scope = _serviceProvider.CreateScope();
         var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
         await parserService.CancelJob(jobId, token);
+    }
+
+    public async Task<Guid> CreateJob(string url, CancellationToken token = default)
+    {
+        using var scope = _serviceProvider.CreateScope();
+        var parserService = scope.ServiceProvider.GetRequiredService<IParseJobManagerService>();
+
+        var factory = scope.ServiceProvider.GetRequiredService<IParserFactory>();
+        var parser = factory.GetParserForUrl(url);
+
+        switch (parser)
+        {
+            case ICollectionParser collectionParser:
+                return await parserService.CreateCollectionJob(collectionParser.ParserName, url, token);
+            case IPublisherParser publisherParser:
+                return await parserService.CreateSingleJob(publisherParser.ParserName, url, token);
+            default:
+                throw new InvalidOperationException($"Url {url} does not supported");
+        }
     }
 }

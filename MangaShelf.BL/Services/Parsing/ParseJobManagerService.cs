@@ -115,7 +115,7 @@ public class ParseJobManagerService : IParseJobManagerService
         return job.Id;
     }
 
-    public async Task InitializeParsers(IEnumerable<IPublisherParser> parsers, CancellationToken token)
+    public async Task InitializeParsers(IEnumerable<IParser> parsers, CancellationToken token)
     {
         using var context = await _dbContextFactory.CreateDbContextAsync(token);
         foreach (var parser in parsers)
@@ -360,5 +360,23 @@ public class ParseJobManagerService : IParseJobManagerService
 
         dbContext.RemoveRange(jobsToDelete);
         return await dbContext.SaveChangesAsync(token);
+    }
+
+    public async Task<Guid> CreateCollectionJob(string parserName, string url, CancellationToken token)
+    {
+        using var dbContext = _dbContextFactory.CreateDbContext();
+        var parser = dbContext.Parsers.SingleOrDefault(p => p.ParserName == parserName);
+        if (parser == null)
+        {
+            throw new Exception($"No parser found with name {parserName}");
+        }
+
+        var job = CreateJobInternal(parser, ParserRunType.Collection, url);
+        parser.Jobs.Add(job);
+
+        await dbContext.SaveChangesAsync(token);
+        await TransitionJobState(job.Id, ParseJobTrigger.JobCreated, context: "Collection job created", token: token);
+        return job.Id;
+
     }
 }

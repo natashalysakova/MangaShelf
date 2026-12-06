@@ -420,7 +420,7 @@
         {
             if (Uri.IsWellFormedUriString(url, UriKind.Absolute))
             {
-                await jobManager.CreateSingleJob(url);
+                await jobManager.CreateJob(url);
             }
             else
             {

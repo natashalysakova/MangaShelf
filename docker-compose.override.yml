@@ -24,6 +24,7 @@ services:
     environment:
       DOTNET_ENVIRONMENT: Development
       MANGASHELF_WEBROOT_PATH: /app/wwwroot
+      WebApp__BaseUrl: http://mangashelf:8080
 
   mangashelf.migration:
     build:

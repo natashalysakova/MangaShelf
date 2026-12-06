@@ -11,7 +11,7 @@ namespace MangaShelf.BL.Parsers;
 public class AmazonParser : BaseParser
 {
     public AmazonParser(
-        ILogger<AmazonParser> logger, 
+        ILogger<AmazonParser> logger,
         [FromKeyedServices(HtmlDownloaderKeys.Advanced)] IHtmlDownloader htmlDownloader)
         : base(logger, htmlDownloader)
     {
@@ -118,7 +118,7 @@ public class AmazonParser : BaseParser
     {
         var releaseDate = GetReleaseDate(document);
 
-        if(releaseDate != null && releaseDate > DateTimeOffset.Now)
+        if (releaseDate != null && releaseDate > DateTimeOffset.Now)
         {
             return true;
         }

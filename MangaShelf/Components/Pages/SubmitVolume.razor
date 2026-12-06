@@ -20,14 +20,25 @@
 
     @if (_submitted)
     {
-        <MudAlert Severity="Severity.Success">@Localizer["SubmissionSent"]</MudAlert>
+        <MudAlert Severity="Severity.Success">@Localizer[_submittedMessage]</MudAlert>
     }
     else
     {
-        <MudAlert Severity="Severity.Info" Class="mb-4">@Localizer["PendingApproval"]</MudAlert>
+        <MudAlert Severity="Severity.Info" Class="mb-4">@Localizer[_urlOnly ? "UrlSubmissionInfo" : "PendingApproval"]</MudAlert>
         <EditForm Model="_form" OnSubmit="SubmitAsync">
             <MudPaper Class="pa-4">
                 <MudStack Spacing="3">
+                    <MudRadioGroup T="bool" @bind-Value="_urlOnly">
+                        <MudRadio T="bool" Value="false">@Localizer["SubmitVolumeDetails"]</MudRadio>
+                        <MudRadio T="bool" Value="true">@Localizer["SubmitVolumeUrl"]</MudRadio>
+                    </MudRadioGroup>
+
+                    @if (_urlOnly)
+                    {
+                        <MudTextField @bind-Value="_sourceUrl" Label="@Localizer["VolumeUrl"]" Required="true" />
+                    }
+                    else
+                    {
                     <MudRadioGroup T="bool" @bind-Value="_creatingNewSeries">
                         <MudRadio T="bool" Value="false">@Localizer["SelectSeries"]</MudRadio>
                         <MudRadio T="bool" Value="true">@Localizer["CreateNewSeries"]</MudRadio>
@@ -125,6 +136,7 @@
                     }
                     <MudSwitch T="bool" @bind-Value="_form.SingleIssue" Color="Color.Primary">@Localizer["SingleIssue"]</MudSwitch>
                     <MudTextField @bind-Value="_form.Description" Label="@Localizer["Description"]" Lines="4" />
+                    }
 
                     <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="_submitting">
                         @(_submitting ? Localizer["Loading"] : Localizer["Submit"])
@@ -144,8 +156,11 @@
     private DateTime? _preorderStart;
     private bool _creatingNewSeries;
     private bool _creatingNewPublisher;
+    private bool _urlOnly;
     private bool _submitting;
     private bool _submitted;
+    private string _sourceUrl = string.Empty;
+    private string _submittedMessage = "SubmissionSent";
     private IBrowserFile? _coverFile;
     private const long MaxCoverSizeBytes = 10 * 1024 * 1024;
 
@@ -178,13 +193,13 @@
             return;
         }
 
-        if (!_creatingNewSeries && _selectedSeries == null)
+        if (!_urlOnly && !_creatingNewSeries && _selectedSeries == null)
         {
             Snackbar.Add(Localizer["SelectSeries"], Severity.Warning);
             return;
         }
 
-        if (_coverFile == null)
+        if (!_urlOnly && _coverFile == null)
         {
             Snackbar.Add(Localizer["CoverImage"], Severity.Warning);
             return;
@@ -198,6 +213,17 @@
             if (string.IsNullOrWhiteSpace(userId))
             {
                 Snackbar.Add(Localizer["SignInRequired"], Severity.Error);
+                return;
+            }
+
+            if (_urlOnly)
+            {
+                var outcome = await SubmissionService.SubmitUrlAsync(_sourceUrl, userId);
+                _submittedMessage = outcome == UrlSubmissionOutcome.ParserJobCreated
+                    ? "UrlParserJobCreated"
+                    : "UrlSubmittedForReview";
+                _submitted = true;
+                Snackbar.Add(Localizer[_submittedMessage], Severity.Success);
                 return;
             }
 

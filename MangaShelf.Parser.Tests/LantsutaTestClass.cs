@@ -36,7 +36,7 @@ public class LantsutaTestClass : BaseParserTestClass<LantsutaParser>
         var result = await Parser.Parse("https://lantsuta-publishing.com/manga-ua/apothecary11-ua");
 
         Assert.IsNotNull(result);
-        Assert.AreEqual(true, result.IsPreorder);
+        Assert.IsTrue(result.IsPreorder);
     }
 
     [TestMethod]
