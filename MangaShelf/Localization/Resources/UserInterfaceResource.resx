@@ -273,6 +273,15 @@
   <data name="NoCurrentlyReadingVolumes" xml:space="preserve">
     <value>You are not currently reading any volumes.</value>
   </data>
+  <data name="PlannedVolumes" xml:space="preserve">
+    <value>Planned volumes</value>
+  </data>
+  <data name="PlannedVolumesDescription" xml:space="preserve">
+    <value>Volumes you have marked to read later.</value>
+  </data>
+  <data name="NoPlannedVolumes" xml:space="preserve">
+    <value>You have no planned volumes.</value>
+  </data>
   <data name="StartReadingSeries" xml:space="preserve">
     <value>Explore this series</value>
   </data>

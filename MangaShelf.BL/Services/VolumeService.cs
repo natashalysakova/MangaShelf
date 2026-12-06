@@ -696,6 +696,11 @@ public class VolumeService(
                     .FirstOrDefault() == VolumeStatus.Gone,
                 HasStartedReading = volume.Readers.Any(reading => reading.UserId == userId.Value
                     && reading.Status != ReadingStatus.PlanToRead),
+                IsPlanned = volume.Readers
+                    .Where(reading => reading.UserId == userId.Value)
+                    .OrderByDescending(reading => reading.StartedAt)
+                    .Select(reading => (ReadingStatus?)reading.Status)
+                    .FirstOrDefault() == ReadingStatus.PlanToRead,
                 IsCurrentlyReading = volume.Readers
                     .Where(reading => reading.UserId == userId.Value)
                     .OrderByDescending(reading => reading.StartedAt)

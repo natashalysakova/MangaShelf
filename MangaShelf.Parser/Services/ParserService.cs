@@ -335,7 +335,7 @@ public class ParserService : IParseService
 
         var progress = 0.0;
         var step = 100.0 / volumesToParse.Count();
-
+        var Random = new Random();
         foreach (var volume in volumesToParse)
         {
             if (token.IsCancellationRequested)
@@ -350,8 +350,8 @@ public class ParserService : IParseService
                 _logger.LogInformation("Job was cancelled, stopping parsing");
                 throw new OperationCanceledException();
             }
-
-            await Task.Delay(_options.DelayBetweenParse, token);
+            var playbackDelay = Random.Next(_options.DelayBetweenParse.Milliseconds, (_options.DelayBetweenParse + TimeSpan.FromSeconds(_options.DelayBetweenParse.Seconds * 5)).Milliseconds);
+            await Task.Delay(playbackDelay, token);
 
             ParseResult? result = default;
             try
