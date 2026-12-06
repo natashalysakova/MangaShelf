@@ -21,7 +21,7 @@
                 <MudButton Color="Color.Primary"
                            Size="Size.Large"
                            StartIcon="@Icons.Material.Filled.DriveFileMove"
-                           OnClick="RelinkVolumeVariant">Move variant</MudButton>
+                           OnClick="RelinkVolumeVariant">@Localizer["MoveVariant"]</MudButton>
                 <MudButton Color="@(Volume.IsPublishedOnSite? Color.Error: Color.Success)"
                            Size="Size.Large"
                            StartIcon="@(Volume.IsPublishedOnSite ? Icons.Material.Filled.PublicOff : Icons.Material.Filled.Public)"
@@ -54,7 +54,8 @@
     {
         var parameters = new DialogParameters<ReassignVolumeGroupDialog>
         {
-            { dialog => dialog.VolumeId, Volume.Id }
+            { dialog => dialog.VolumeId, Volume.Id },
+            { dialog => dialog.VolumeTitle, Volume.FullTitle }
         };
 
         var dialog = await Dialog.ShowAsync<ReassignVolumeGroupDialog>("", parameters, new DialogOptions
@@ -82,17 +83,17 @@
 
             if (!relinked)
             {
-                Snackbar.Add("Unable to move the volume variant. The volume, series, publisher, or destination group may no longer exist.", Severity.Error);
+                Snackbar.Add(Localizer["MoveVariantUnavailable"], Severity.Error);
                 return;
             }
 
-            Snackbar.Add("Volume variant moved successfully.", Severity.Success);
+            Snackbar.Add(Localizer["MoveVariantSuccess"], Severity.Success);
             NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
         }
         catch (Exception ex)
         {
             Logger.LogError(ex, "Error moving volume variant {VolumeId}", Volume.Id);
-            Snackbar.Add("Error moving the volume variant.", Severity.Error);
+            Snackbar.Add(Localizer["MoveVariantError"], Severity.Error);
         }
     }
 

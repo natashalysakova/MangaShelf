@@ -29,7 +29,7 @@ namespace MangaShelf.Localization.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal UserInterfaceResource() {
+        public UserInterfaceResource() {
         }
         
         /// <summary>
@@ -250,6 +250,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Artbook.
+        /// </summary>
+        public static string Artbook {
+            get {
+                return ResourceManager.GetString("Artbook", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to AutoCrop.
         /// </summary>
         public static string AutoCrop {
@@ -259,11 +268,38 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} to buy.
+        /// </summary>
+        public static string AvailableToPurchaseBadge {
+            get {
+                return ResourceManager.GetString("AvailableToPurchaseBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average rating.
+        /// </summary>
+        public static string AverageRating {
+            get {
+                return ResourceManager.GetString("AverageRating", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to BackToList.
         /// </summary>
         public static string BackToList {
             get {
                 return ResourceManager.GetString("BackToList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Book.
+        /// </summary>
+        public static string Book {
+            get {
+                return ResourceManager.GetString("Book", resourceCulture);
             }
         }
         
@@ -304,11 +340,74 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Comic.
+        /// </summary>
+        public static string Comic {
+            get {
+                return ResourceManager.GetString("Comic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volumes marked completed.
+        /// </summary>
+        public static string CompletedVolumes {
+            get {
+                return ResourceManager.GetString("CompletedVolumes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volumes read.
+        /// </summary>
+        public static string CompletedVolumesSeries {
+            get {
+                return ResourceManager.GetString("CompletedVolumesSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Confirm password.
         /// </summary>
         public static string ConfirmPassword {
             get {
                 return ResourceManager.GetString("ConfirmPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue where you left off.
+        /// </summary>
+        public static string ContinueReading {
+            get {
+                return ResourceManager.GetString("ContinueReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Missing volumes to continue.
+        /// </summary>
+        public static string ContinueYourSeries {
+            get {
+                return ResourceManager.GetString("ContinueYourSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available volumes you do not own that come before volumes you have already owned or read..
+        /// </summary>
+        public static string ContinueYourSeriesDescription {
+            get {
+                return ResourceManager.GetString("ContinueYourSeriesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cookbook.
+        /// </summary>
+        public static string Cookbook {
+            get {
+                return ResourceManager.GetString("Cookbook", resourceCulture);
             }
         }
         
@@ -385,6 +484,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Currently reading.
+        /// </summary>
+        public static string CurrentlyReading {
+            get {
+                return ResourceManager.GetString("CurrentlyReading", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {count} days.
         /// </summary>
         public static string Days {
@@ -408,6 +516,33 @@ namespace MangaShelf.Localization.Resources {
         public static string Description {
             get {
                 return ResourceManager.GetString("Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Digital.
+        /// </summary>
+        public static string Digital {
+            get {
+                return ResourceManager.GetString("Digital", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Try a new series.
+        /// </summary>
+        public static string DiscoverSeries {
+            get {
+                return ResourceManager.GetString("DiscoverSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Random picks from published series you have not started reading..
+        /// </summary>
+        public static string DiscoverSeriesDescription {
+            get {
+                return ResourceManager.GetString("DiscoverSeriesDescription", resourceCulture);
             }
         }
         
@@ -529,6 +664,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to GraphicNovel.
+        /// </summary>
+        public static string GraphicNovel {
+            get {
+                return ResourceManager.GetString("GraphicNovel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to HidePreviews.
         /// </summary>
         public static string HidePreviews {
@@ -646,6 +790,96 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Library growth.
+        /// </summary>
+        public static string LibraryGrowth {
+            get {
+                return ResourceManager.GetString("LibraryGrowth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cumulative volumes added to your library and volumes completed over time..
+        /// </summary>
+        public static string LibraryGrowthDescription {
+            get {
+                return ResourceManager.GetString("LibraryGrowthDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Library stats.
+        /// </summary>
+        public static string LibraryStats {
+            get {
+                return ResourceManager.GetString("LibraryStats", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add volumes to your library to see your collection and reading statistics here..
+        /// </summary>
+        public static string LibraryStatsEmptyMessage {
+            get {
+                return ResourceManager.GetString("LibraryStatsEmptyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your library is waiting to be filled.
+        /// </summary>
+        public static string LibraryStatsEmptyTitle {
+            get {
+                return ResourceManager.GetString("LibraryStatsEmptyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Library statistics could not be loaded. Please try again later..
+        /// </summary>
+        public static string LibraryStatsLoadError {
+            get {
+                return ResourceManager.GetString("LibraryStatsLoadError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A snapshot of your collection and reading progress..
+        /// </summary>
+        public static string LibraryStatsSubtitle {
+            get {
+                return ResourceManager.GetString("LibraryStatsSubtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are no ownership or completed-reading dates to chart yet..
+        /// </summary>
+        public static string LibraryTimelineEmpty {
+            get {
+                return ResourceManager.GetString("LibraryTimelineEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volumes added.
+        /// </summary>
+        public static string LibraryVolumesSeries {
+            get {
+                return ResourceManager.GetString("LibraryVolumesSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to LightNovel.
+        /// </summary>
+        public static string LightNovel {
+            get {
+                return ResourceManager.GetString("LightNovel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Liked.
         /// </summary>
         public static string Liked {
@@ -709,11 +943,38 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Manga.
+        /// </summary>
+        public static string Manga {
+            get {
+                return ResourceManager.GetString("Manga", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Manga Shelf.
         /// </summary>
         public static string MangaShelf {
             get {
                 return ResourceManager.GetString("MangaShelf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manhua.
+        /// </summary>
+        public static string Manhua {
+            get {
+                return ResourceManager.GetString("Manhua", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manhwa.
+        /// </summary>
+        public static string Manhwa {
+            get {
+                return ResourceManager.GetString("Manhwa", resourceCulture);
             }
         }
         
@@ -759,6 +1020,15 @@ namespace MangaShelf.Localization.Resources {
         public static string More {
             get {
                 return ResourceManager.GetString("More", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to +{0} more volumes.
+        /// </summary>
+        public static string MoreVolumesAvailable {
+            get {
+                return ResourceManager.GetString("MoreVolumesAvailable", resourceCulture);
             }
         }
         
@@ -844,6 +1114,33 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Next volumes in your series.
+        /// </summary>
+        public static string NewVolumesInYourSeries {
+            get {
+                return ResourceManager.GetString("NewVolumesInYourSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The next available volume after your reading progress. The badge shows additional unowned volumes further ahead..
+        /// </summary>
+        public static string NewVolumesInYourSeriesDescription {
+            get {
+                return ResourceManager.GetString("NewVolumesInYourSeriesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next.
+        /// </summary>
+        public static string NextVolumeBadge {
+            get {
+                return ResourceManager.GetString("NextVolumeBadge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No updates found for the selected date range..
         /// </summary>
         public static string No_updates_found_for_the_selected_date_range_ {
@@ -862,11 +1159,29 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You are not currently reading any volumes..
+        /// </summary>
+        public static string NoCurrentlyReadingVolumes {
+            get {
+                return ResourceManager.GetString("NoCurrentlyReadingVolumes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No description.
         /// </summary>
         public static string NoDescrption {
             get {
                 return ResourceManager.GetString("NoDescrption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no missing earlier volumes in your started series..
+        /// </summary>
+        public static string NoMissingVolumes {
+            get {
+                return ResourceManager.GetString("NoMissingVolumes", resourceCulture);
             }
         }
         
@@ -880,11 +1195,29 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No next volumes are available for the series you have started..
+        /// </summary>
+        public static string NoNewVolumesInYourSeries {
+            get {
+                return ResourceManager.GetString("NoNewVolumesInYourSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There are no pending submissions..
         /// </summary>
         public static string NoPendingSubmissions {
             get {
                 return ResourceManager.GetString("NoPendingSubmissions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have no planned volumes..
+        /// </summary>
+        public static string NoPlannedVolumes {
+            get {
+                return ResourceManager.GetString("NoPlannedVolumes", resourceCulture);
             }
         }
         
@@ -925,6 +1258,24 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Not read.
+        /// </summary>
+        public static string NotRead {
+            get {
+                return ResourceManager.GetString("NotRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are no unstarted published series to suggest right now..
+        /// </summary>
+        public static string NoUnstartedSeries {
+            get {
+                return ResourceManager.GetString("NoUnstartedSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No volumes found.
         /// </summary>
         public static string NoVolumesFound {
@@ -961,6 +1312,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Other.
+        /// </summary>
+        public static string Other {
+            get {
+                return ResourceManager.GetString("Other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Own.
         /// </summary>
         public static string Own {
@@ -970,11 +1330,47 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Gone.
+        /// </summary>
+        public static string OwnershipGone {
+            get {
+                return ResourceManager.GetString("OwnershipGone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ownership status.
         /// </summary>
         public static string OwnershipStatus {
             get {
                 return ResourceManager.GetString("OwnershipStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collection status.
+        /// </summary>
+        public static string OwnershipStatusBreakdown {
+            get {
+                return ResourceManager.GetString("OwnershipStatusBreakdown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How your volumes are currently tracked..
+        /// </summary>
+        public static string OwnershipStatusDescription {
+            get {
+                return ResourceManager.GetString("OwnershipStatusDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unsupported URL proposals.
+        /// </summary>
+        public static string ParserUrlProposals {
+            get {
+                return ResourceManager.GetString("ParserUrlProposals", resourceCulture);
             }
         }
         
@@ -1002,6 +1398,42 @@ namespace MangaShelf.Localization.Resources {
         public static string PendingApproval {
             get {
                 return ResourceManager.GetString("PendingApproval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Physical.
+        /// </summary>
+        public static string Physical {
+            get {
+                return ResourceManager.GetString("Physical", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue stories you already know.
+        /// </summary>
+        public static string PickUpWhereYouLeftOff {
+            get {
+                return ResourceManager.GetString("PickUpWhereYouLeftOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Planned volumes.
+        /// </summary>
+        public static string PlannedVolumes {
+            get {
+                return ResourceManager.GetString("PlannedVolumes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volumes you have marked to read later..
+        /// </summary>
+        public static string PlannedVolumesDescription {
+            get {
+                return ResourceManager.GetString("PlannedVolumesDescription", resourceCulture);
             }
         }
         
@@ -1141,11 +1573,83 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string ReadingCompleted {
+            get {
+                return ResourceManager.GetString("ReadingCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dropped.
+        /// </summary>
+        public static string ReadingDropped {
+            get {
+                return ResourceManager.GetString("ReadingDropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading highlights.
+        /// </summary>
+        public static string ReadingHighlights {
+            get {
+                return ResourceManager.GetString("ReadingHighlights", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading.
+        /// </summary>
+        public static string ReadingInProgress {
+            get {
+                return ResourceManager.GetString("ReadingInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On hold.
+        /// </summary>
+        public static string ReadingOnHold {
+            get {
+                return ResourceManager.GetString("ReadingOnHold", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plan to read.
+        /// </summary>
+        public static string ReadingPlanToRead {
+            get {
+                return ResourceManager.GetString("ReadingPlanToRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reading status.
         /// </summary>
         public static string ReadingStatus {
             get {
                 return ResourceManager.GetString("ReadingStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading status.
+        /// </summary>
+        public static string ReadingStatusBreakdown {
+            get {
+                return ResourceManager.GetString("ReadingStatusBreakdown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your latest reading status for each volume..
+        /// </summary>
+        public static string ReadingStatusDescription {
+            get {
+                return ResourceManager.GetString("ReadingStatusDescription", resourceCulture);
             }
         }
         
@@ -1447,6 +1951,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Explore this series.
+        /// </summary>
+        public static string StartReadingSeries {
+            get {
+                return ResourceManager.GetString("StartReadingSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Submission approved and volume added to the catalog..
         /// </summary>
         public static string SubmissionApproved {
@@ -1501,6 +2014,24 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Enter volume details.
+        /// </summary>
+        public static string SubmitVolumeDetails {
+            get {
+                return ResourceManager.GetString("SubmitVolumeDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Submit a volume URL.
+        /// </summary>
+        public static string SubmitVolumeUrl {
+            get {
+                return ResourceManager.GetString("SubmitVolumeUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ThisIsPreorderVolume.
         /// </summary>
         public static string ThisIsPreorderVolume {
@@ -1537,6 +2068,24 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Tracked volumes.
+        /// </summary>
+        public static string TrackedVolumes {
+            get {
+                return ResourceManager.GetString("TrackedVolumes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown.
+        /// </summary>
+        public static string Unknown {
+            get {
+                return ResourceManager.GetString("Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unknown series.
         /// </summary>
         public static string UnknownSeries {
@@ -1560,6 +2109,42 @@ namespace MangaShelf.Localization.Resources {
         public static string UploadVolumeImage {
             get {
                 return ResourceManager.GetString("UploadVolumeImage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The URL was sent to the matching parser..
+        /// </summary>
+        public static string UrlParserJobCreated {
+            get {
+                return ResourceManager.GetString("UrlParserJobCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to URL proposal rejected..
+        /// </summary>
+        public static string UrlProposalRejected {
+            get {
+                return ResourceManager.GetString("UrlProposalRejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supported publisher URLs are sent to a parser. Other URLs are sent to administrators for review..
+        /// </summary>
+        public static string UrlSubmissionInfo {
+            get {
+                return ResourceManager.GetString("UrlSubmissionInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No parser matched the URL. It was sent to administrators for review..
+        /// </summary>
+        public static string UrlSubmittedForReview {
+            get {
+                return ResourceManager.GetString("UrlSubmittedForReview", resourceCulture);
             }
         }
         
@@ -1618,6 +2203,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Volume Group ID.
+        /// </summary>
+        public static string VolumeGroupId {
+            get {
+                return ResourceManager.GetString("VolumeGroupId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to VolumeId.
         /// </summary>
         public static string VolumeId {
@@ -1645,7 +2239,7 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to VolumeNumber.
+        ///   Looks up a localized string similar to Volume {0}.
         /// </summary>
         public static string VolumeNumber {
             get {
@@ -1659,6 +2253,24 @@ namespace MangaShelf.Localization.Resources {
         public static string VolumePublicId {
             get {
                 return ResourceManager.GetString("VolumePublicId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string VolumesCompleted {
+            get {
+                return ResourceManager.GetString("VolumesCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volumes owned.
+        /// </summary>
+        public static string VolumesOwned {
+            get {
+                return ResourceManager.GetString("VolumesOwned", resourceCulture);
             }
         }
         
@@ -1686,6 +2298,42 @@ namespace MangaShelf.Localization.Resources {
         public static string VolumeType {
             get {
                 return ResourceManager.GetString("VolumeType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volume URL.
+        /// </summary>
+        public static string VolumeUrl {
+            get {
+                return ResourceManager.GetString("VolumeUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What to read.
+        /// </summary>
+        public static string WhatToRead {
+            get {
+                return ResourceManager.GetString("WhatToRead", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reading recommendations could not be loaded. Please try again later..
+        /// </summary>
+        public static string WhatToReadLoadError {
+            get {
+                return ResourceManager.GetString("WhatToReadLoadError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discover a new series, pick up where you left off, or find the next volume to add..
+        /// </summary>
+        public static string WhatToReadSubtitle {
+            get {
+                return ResourceManager.GetString("WhatToReadSubtitle", resourceCulture);
             }
         }
         

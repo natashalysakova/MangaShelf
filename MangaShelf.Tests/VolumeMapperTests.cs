@@ -7,6 +7,21 @@ namespace MangaShelf.Tests;
 public class VolumeMapperTests
 {
     [Fact]
+    public void ToEditDto_MapsVolumeGroupId()
+    {
+        var groupId = Guid.NewGuid();
+        var volume = new Volume
+        {
+            VolumeGroupId = groupId,
+            ReleaseDate = DateTimeOffset.UtcNow
+        };
+
+        var dto = volume.ToEditDto();
+
+        Assert.Equal(groupId, dto.VolumeGroupId);
+    }
+
+    [Fact]
     public void ToDto_MapsNumberFromVolumeGroup()
     {
         var series = new Series { Id = Guid.NewGuid(), Title = "Test Series" };
@@ -32,5 +47,30 @@ public class VolumeMapperTests
         var dto = volume.ToDto();
 
         Assert.Equal(2, dto.Number);
+    }
+
+    [Theory]
+    [InlineData(2, 2)]
+    [InlineData(0, 0)]
+    [InlineData(null, 0)]
+    public void DetailAndEditDtos_MapNumberFromVolumeGroup(int? groupNumber, int expectedDetailNumber)
+    {
+        var series = new Series { Id = Guid.NewGuid(), Title = "Test Series" };
+        var group = new VolumeGroup
+        {
+            Id = Guid.NewGuid(),
+            Number = groupNumber,
+            SeriesId = series.Id,
+            Series = series
+        };
+        var volume = new Volume
+        {
+            VolumeGroupId = group.Id,
+            VolumeGroup = group,
+            ReleaseDate = DateTimeOffset.UtcNow
+        };
+
+        Assert.Equal(expectedDetailNumber, volume.ToFullDto().Number);
+        Assert.Equal(groupNumber, volume.ToEditDto().Number);
     }
 }

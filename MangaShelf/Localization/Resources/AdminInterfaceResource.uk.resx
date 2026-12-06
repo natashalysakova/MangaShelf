@@ -192,4 +192,23 @@
   <data name="Published" xml:space="preserve">
     <value>Опубліковано</value>
   </data>
+  <data name="MoveVariant" xml:space="preserve"><value>Перемістити варіант</value></data>
+  <data name="MoveVolumeVariant" xml:space="preserve"><value>Перемістити варіант тому</value></data>
+  <data name="SelectExistingGroup" xml:space="preserve"><value>Вибрати наявну групу</value></data>
+  <data name="CreateNewGroup" xml:space="preserve"><value>Створити нову групу</value></data>
+  <data name="SearchDestinationGroup" xml:space="preserve"><value>Пошук серії призначення або номера тому</value></data>
+  <data name="SearchDestinationGroupPlaceholder" xml:space="preserve"><value>Введіть назву серії або номер тому</value></data>
+  <data name="SelectExistingSeries" xml:space="preserve"><value>Вибрати наявну серію</value></data>
+  <data name="CreateNewSeries" xml:space="preserve"><value>Створити нову серію</value></data>
+  <data name="NewSeriesTitle" xml:space="preserve"><value>Назва нової серії</value></data>
+  <data name="SelectSeries" xml:space="preserve"><value>Вибрати серію</value></data>
+  <data name="OptionalVolumeNumber" xml:space="preserve"><value>Номер тому (необов'язково)</value></data>
+  <data name="Move" xml:space="preserve"><value>Перемістити</value></data>
+  <data name="GroupVolumeNumber" xml:space="preserve"><value>Том {0}</value></data>
+  <data name="UnnumberedVolumeGroup" xml:space="preserve"><value>Група томів без номера</value></data>
+  <data name="GroupDetailsSingleVariant" xml:space="preserve"><value>{0} (варіантів: {1})</value></data>
+  <data name="GroupDetailsMultipleVariants" xml:space="preserve"><value>{0} (варіантів: {1})</value></data>
+  <data name="MoveVariantUnavailable" xml:space="preserve"><value>Не вдалося перемістити варіант тому. Том, серія, видавництво або група призначення могли бути видалені.</value></data>
+  <data name="MoveVariantSuccess" xml:space="preserve"><value>Варіант тому успішно переміщено.</value></data>
+  <data name="MoveVariantError" xml:space="preserve"><value>Помилка під час переміщення варіанта тому.</value></data>
 </root>

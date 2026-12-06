@@ -648,6 +648,9 @@
   <data name="VolumeId" xml:space="preserve">
     <value>VolumeId</value>
   </data>
+  <data name="VolumeGroupId" xml:space="preserve">
+    <value>Volume Group ID</value>
+  </data>
   <data name="VolumeIsbn" xml:space="preserve">
     <value>VolumeIsbn</value>
   </data>

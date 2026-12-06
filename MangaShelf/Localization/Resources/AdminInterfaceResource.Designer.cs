@@ -29,7 +29,7 @@ namespace MangaShelf.Localization.Resources {
         private static global::System.Globalization.CultureInfo resourceCulture;
         
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
-        internal AdminInterfaceResource() {
+        public AdminInterfaceResource() {
         }
         
         /// <summary>
@@ -88,6 +88,24 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Create new group.
+        /// </summary>
+        public static string CreateNewGroup {
+            get {
+                return ResourceManager.GetString("CreateNewGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create new series.
+        /// </summary>
+        public static string CreateNewSeries {
+            get {
+                return ResourceManager.GetString("CreateNewSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
         public static string Delete {
@@ -115,11 +133,101 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} ({1} variants).
+        /// </summary>
+        public static string GroupDetailsMultipleVariants {
+            get {
+                return ResourceManager.GetString("GroupDetailsMultipleVariants", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} ({1} variant).
+        /// </summary>
+        public static string GroupDetailsSingleVariant {
+            get {
+                return ResourceManager.GetString("GroupDetailsSingleVariant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vol. {0}.
+        /// </summary>
+        public static string GroupVolumeNumber {
+            get {
+                return ResourceManager.GetString("GroupVolumeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Is Deleted.
         /// </summary>
         public static string IsDeleted {
             get {
                 return ResourceManager.GetString("IsDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move.
+        /// </summary>
+        public static string Move {
+            get {
+                return ResourceManager.GetString("Move", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move variant.
+        /// </summary>
+        public static string MoveVariant {
+            get {
+                return ResourceManager.GetString("MoveVariant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error moving the volume variant..
+        /// </summary>
+        public static string MoveVariantError {
+            get {
+                return ResourceManager.GetString("MoveVariantError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volume variant moved successfully..
+        /// </summary>
+        public static string MoveVariantSuccess {
+            get {
+                return ResourceManager.GetString("MoveVariantSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unable to move the volume variant. The volume, series, publisher, or destination group may no longer exist..
+        /// </summary>
+        public static string MoveVariantUnavailable {
+            get {
+                return ResourceManager.GetString("MoveVariantUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move volume variant.
+        /// </summary>
+        public static string MoveVolumeVariant {
+            get {
+                return ResourceManager.GetString("MoveVolumeVariant", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New series title.
+        /// </summary>
+        public static string NewSeriesTitle {
+            get {
+                return ResourceManager.GetString("NewSeriesTitle", resourceCulture);
             }
         }
         
@@ -138,6 +246,24 @@ namespace MangaShelf.Localization.Resources {
         public static string NoText {
             get {
                 return ResourceManager.GetString("NoText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Volume number (optional).
+        /// </summary>
+        public static string OptionalVolumeNumber {
+            get {
+                return ResourceManager.GetString("OptionalVolumeNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Preorders started for {title} on {date}..
+        /// </summary>
+        public static string PreorderStartedMessage {
+            get {
+                return ResourceManager.GetString("PreorderStartedMessage", resourceCulture);
             }
         }
         
@@ -178,6 +304,15 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Release date for {title} changed from {old} to {new}..
+        /// </summary>
+        public static string ReleaseDateChangedMessage {
+            get {
+                return ResourceManager.GetString("ReleaseDateChangedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Are you sure you want to remove this volume?.
         /// </summary>
         public static string RemoveVolumeDialogText {
@@ -205,6 +340,51 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search destination series or volume number.
+        /// </summary>
+        public static string SearchDestinationGroup {
+            get {
+                return ResourceManager.GetString("SearchDestinationGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type a series title or volume number.
+        /// </summary>
+        public static string SearchDestinationGroupPlaceholder {
+            get {
+                return ResourceManager.GetString("SearchDestinationGroupPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select existing group.
+        /// </summary>
+        public static string SelectExistingGroup {
+            get {
+                return ResourceManager.GetString("SelectExistingGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select existing series.
+        /// </summary>
+        public static string SelectExistingSeries {
+            get {
+                return ResourceManager.GetString("SelectExistingSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select series.
+        /// </summary>
+        public static string SelectSeries {
+            get {
+                return ResourceManager.GetString("SelectSeries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Start Date.
         /// </summary>
         public static string Start_Date {
@@ -223,11 +403,47 @@ namespace MangaShelf.Localization.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to unknown.
+        /// </summary>
+        public static string Unknown_Value {
+            get {
+                return ResourceManager.GetString("Unknown Value", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unnumbered volume group.
+        /// </summary>
+        public static string UnnumberedVolumeGroup {
+            get {
+                return ResourceManager.GetString("UnnumberedVolumeGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unpublish.
         /// </summary>
         public static string UnPublish {
             get {
                 return ResourceManager.GetString("UnPublish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {title} was released on {date}..
+        /// </summary>
+        public static string VolumeReleasedMessage {
+            get {
+                return ResourceManager.GetString("VolumeReleasedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {title} was updated on {date}..
+        /// </summary>
+        public static string VolumeUpdatedMessage {
+            get {
+                return ResourceManager.GetString("VolumeUpdatedMessage", resourceCulture);
             }
         }
         

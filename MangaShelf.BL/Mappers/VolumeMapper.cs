@@ -21,6 +21,7 @@ public static partial class VolumeMapper
     private static string? MapSeriesName(Volume volume) => volume.VolumeGroup?.Series?.Title;
     private static Guid MapVolumeGroupId(Volume volume) => volume.VolumeGroupId;
     private static int MapVolumeNumber(Volume volume) => volume.VolumeGroup?.Number ?? 0;
+    private static int? MapNullableVolumeNumber(Volume volume) => volume.VolumeGroup?.Number;
     private static DateTime? MapNullableDateTimeOffsetToLocalDateTime(DateTimeOffset? source) => source?.LocalDateTime ?? null;
     private static DateTime? MapDateTimeOffsetToLocalDateTime(DateTimeOffset source) => source.LocalDateTime;
     private static Guid MapSeriesId(Volume volume) => volume.VolumeGroup?.SeriesId ?? Guid.Empty;
@@ -36,6 +37,7 @@ public static partial class VolumeMapper
 
     [MapPropertyFromSource(nameof(VolumeDto.FullTitle), Use = nameof(MapFullTitle))]
     [MapPropertyFromSource(nameof(VolumeDto.Series), Use = nameof(MapSeriesToSimpleDto))]
+    [MapPropertyFromSource(nameof(VolumeDto.Number), Use = nameof(MapVolumeNumber))]
     public static partial VolumeDto ToFullDto(this Volume volume);
 
     private static SeriesSimpleDto? MapSeriesToSimpleDto(Volume volume)
@@ -51,6 +53,7 @@ public static partial class VolumeMapper
     [MapProperty(nameof(VolumeEditDto.PreorderStart), nameof(Volume.PreorderStart), Use = nameof(MapNullableDateTimeOffsetToLocalDateTime))]
     [MapProperty(nameof(VolumeEditDto.ReleaseDate), nameof(Volume.ReleaseDate), Use = nameof(MapDateTimeOffsetToLocalDateTime))]
     [MapPropertyFromSource(nameof(VolumeEditDto.Cover), Use = nameof(ToCoverDto))]
+    [MapPropertyFromSource(nameof(VolumeEditDto.Number), Use = nameof(MapNullableVolumeNumber))]
     [MapPropertyFromSource(nameof(VolumeEditDto.SeriesId), Use = nameof(MapSeriesId))]
     [MapPropertyFromSource(nameof(VolumeEditDto.SeriesTitle), Use = nameof(MapSeriesTitle))]
     [MapPropertyFromSource(nameof(VolumeEditDto.SeriesOriginalTitle), Use = nameof(MapSeriesOriginalTitle))]

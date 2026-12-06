@@ -68,7 +68,7 @@ public class VolumeServiceTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
         var factory = new TestDbContextFactory(options);
-        var series = new Series { Id = Guid.NewGuid(), Title = "Search Series" };
+        var series = new Series { Id = Guid.NewGuid(), Title = "Search Series", Type = SeriesType.Manhwa };
         var currentGroup = new VolumeGroup { Id = Guid.NewGuid(), Number = 1, SeriesId = series.Id, Series = series };
         var targetGroup = new VolumeGroup { Id = Guid.NewGuid(), Number = 2, SeriesId = series.Id, Series = series };
         var current = CreateVolume(currentGroup, "Current", true);
@@ -90,6 +90,7 @@ public class VolumeServiceTests
         var target = Assert.Single(groups);
         Assert.Equal(targetGroup.Id, target.Id);
         Assert.Equal("Search Series", target.SeriesTitle);
+        Assert.Equal(SeriesType.Manhwa, target.SeriesType);
         Assert.Equal(2, target.Number);
         Assert.Equal("Target edition", target.FirstVolumeTitle);
         Assert.Equal(1, target.VariantCount);

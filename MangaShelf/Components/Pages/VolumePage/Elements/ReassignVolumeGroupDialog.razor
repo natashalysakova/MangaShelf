@@ -1,25 +1,28 @@
 @inject IVolumeService VolumeService
 @inject ISeriesService SeriesService
 @inject IPublisherService PublisherService
+@inject IAdminLocalizationService Localizer
+@inject IVolumePageLocalizationService VolumeLocalizer
 
 <MudDialog>
     <TitleContent>
         <MudStack Row AlignItems="AlignItems.Center" Spacing="2">
             <MudIcon Icon="@Icons.Material.Filled.DriveFileMove" />
-            <MudText Typo="Typo.h6">Move volume variant</MudText>
+            <MudText Typo="Typo.h6">@Localizer["MoveVolumeVariant"]</MudText>
         </MudStack>
     </TitleContent>
     <DialogContent>
         <MudStack Spacing="3" Class="pt-2">
+            <MudText Typo="Typo.subtitle1">@VolumeLocalizer["VolumeTitle"]: @VolumeTitle</MudText>
             <MudRadioGroup T="bool" @bind-Value="_creatingNewGroup">
-                <MudRadio T="bool" Value="false">Select existing group</MudRadio>
-                <MudRadio T="bool" Value="true">Create new group</MudRadio>
+                <MudRadio T="bool" Value="false">@Localizer["SelectExistingGroup"]</MudRadio>
+                <MudRadio T="bool" Value="true">@Localizer["CreateNewGroup"]</MudRadio>
             </MudRadioGroup>
 
             @if (!_creatingNewGroup)
             {
                 <MudAutocomplete T="VolumeGroupSelectionDto"
-                                 Label="Search destination series or volume number"
+                                 Label="@Localizer["SearchDestinationGroup"]"
                                  Value="_selectedGroup"
                                  ValueChanged="OnGroupSelected"
                                  SearchFunc="SearchGroupsAsync"
@@ -30,14 +33,14 @@
                                  CoerceValue="false"
                                  AdornmentIcon="@Icons.Material.Filled.Search"
                                  AdornmentColor="Color.Primary"
-                                 Placeholder="Type a series title or volume number">
+                                 Placeholder="@Localizer["SearchDestinationGroupPlaceholder"]">
                 </MudAutocomplete>
 
                 @if (_selectedGroup is not null)
                 {
                     <MudPaper Class="pa-3" Outlined="true">
                         <MudStack Spacing="1">
-                            <MudText Typo="Typo.subtitle1">@_selectedGroup.SeriesTitle</MudText>
+                            <MudText Typo="Typo.subtitle1">@_selectedGroup.SeriesTitle (@VolumeLocalizer[_selectedGroup.SeriesType])</MudText>
                             <MudText Typo="Typo.body2">@FormatGroupDetails(_selectedGroup)</MudText>
                         </MudStack>
                     </MudPaper>
@@ -46,14 +49,14 @@
             else
             {
                 <MudRadioGroup T="bool" @bind-Value="_creatingNewSeries">
-                    <MudRadio T="bool" Value="false">Select existing series</MudRadio>
-                    <MudRadio T="bool" Value="true">Create new series</MudRadio>
+                    <MudRadio T="bool" Value="false">@Localizer["SelectExistingSeries"]</MudRadio>
+                    <MudRadio T="bool" Value="true">@Localizer["CreateNewSeries"]</MudRadio>
                 </MudRadioGroup>
 
                 @if (_creatingNewSeries)
                 {
-                    <MudTextField @bind-Value="_newSeriesTitle" Label="New series title" Required="true" />
-                    <MudSelect T="Guid?" @bind-Value="_publisherId" Label="Publisher" Required="true">
+                    <MudTextField @bind-Value="_newSeriesTitle" Label="@Localizer["NewSeriesTitle"]" Required="true" />
+                    <MudSelect T="Guid?" @bind-Value="_publisherId" Label="@VolumeLocalizer["Publisher"]" Required="true">
                         @foreach (var publisher in _publishers)
                         {
                             <MudSelectItem T="Guid?" Value="@publisher.Id">@publisher.Name</MudSelectItem>
@@ -63,7 +66,7 @@
                 else
                 {
                     <MudAutocomplete T="SeriesWithVolumesDto"
-                                     Label="Select series"
+                                     Label="@Localizer["SelectSeries"]"
                                      Value="_selectedSeries"
                                      ValueChanged="OnSeriesSelected"
                                      SearchFunc="SearchSeriesAsync"
@@ -75,13 +78,13 @@
                                      AdornmentIcon="@Icons.Material.Filled.Search" />
                 }
 
-                <MudNumericField T="int?" @bind-Value="_number" Label="Volume number (optional)" Min="0" />
+                <MudNumericField T="int?" @bind-Value="_number" Label="@Localizer["OptionalVolumeNumber"]" Min="0" />
             }
         </MudStack>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton OnClick="Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="!CanSubmit">Move</MudButton>
+        <MudButton OnClick="Cancel">@VolumeLocalizer["Cancel"]</MudButton>
+        <MudButton OnClick="Submit" Variant="Variant.Filled" Color="Color.Primary" Disabled="!CanSubmit">@Localizer["Move"]</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -91,6 +94,9 @@
 
     [Parameter]
     public Guid VolumeId { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string VolumeTitle { get; set; }
 
     private VolumeGroupSelectionDto? _selectedGroup;
     private SeriesWithVolumesDto? _selectedSeries;
@@ -132,22 +138,23 @@
         _selectedSeries = series;
     }
 
-    private static string FormatSeries(SeriesWithVolumesDto? series)
+    private string FormatSeries(SeriesWithVolumesDto? series)
     {
-        return series is null ? string.Empty : $"{series.Title} — {series.Publisher.Name}";
+        return series is null ? string.Empty : $"{series.Title} ({VolumeLocalizer[series.Type]}) — {series.Publisher.Name}";
     }
 
-    private static string FormatGroup(VolumeGroupSelectionDto? group)
+    private string FormatGroup(VolumeGroupSelectionDto? group)
     {
-        return group is null ? string.Empty : $"{group.SeriesTitle} — {FormatGroupDetails(group)}";
+        return group is null ? string.Empty : $"{group.SeriesTitle} ({VolumeLocalizer[group.SeriesType]}) — {FormatGroupDetails(group)}";
     }
 
-    private static string FormatGroupDetails(VolumeGroupSelectionDto group)
+    private string FormatGroupDetails(VolumeGroupSelectionDto group)
     {
         var volumeNumber = group.Number.HasValue
-            ? $"Vol. {group.Number.Value}"
-            : string.IsNullOrWhiteSpace(group.FirstVolumeTitle) ? "Unnumbered volume group" : group.FirstVolumeTitle;
-        return $"{volumeNumber} ({group.VariantCount} variant{(group.VariantCount == 1 ? string.Empty : "s")})";
+            ? Localizer["GroupVolumeNumber", group.Number.Value].Value
+            : string.IsNullOrWhiteSpace(group.FirstVolumeTitle) ? Localizer["UnnumberedVolumeGroup"].Value : group.FirstVolumeTitle;
+        var detailsKey = group.VariantCount == 1 ? "GroupDetailsSingleVariant" : "GroupDetailsMultipleVariants";
+        return Localizer[detailsKey, volumeNumber, group.VariantCount].Value;
     }
 
     private void Submit()

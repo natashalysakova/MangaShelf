@@ -262,6 +262,7 @@ public class VolumeService(
             {
                 Id = group.Id,
                 SeriesTitle = group.Series!.Title,
+                SeriesType = group.Series.Type,
                 Number = group.Number,
                 FirstVolumeTitle = group.Variants
                     .OrderBy(volume => volume.CreatedAt)
