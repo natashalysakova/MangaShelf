@@ -17,7 +17,7 @@ public abstract class CollectionParser : ICollectionParser
     public abstract string SiteUrl { get; }
 
     private readonly ILogger<CollectionParser> _logger;
-    private readonly IHtmlDownloader _htmlDownloader;
+    protected readonly IHtmlDownloader _htmlDownloader;
 
     public CollectionParser(
         ILogger<CollectionParser> logger,
