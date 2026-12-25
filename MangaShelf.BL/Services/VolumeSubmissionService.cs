@@ -86,8 +86,8 @@ public class VolumeSubmissionService(
         var duplicate = series != null && await context.Volumes
             .IgnoreQueryFilters()
             .AnyAsync(volume =>
-                volume.SeriesId == series.Id &&
-                ((volume.Number == request.Number && volume.Title == normalizedTitle) ||
+                volume.VolumeGroup!.SeriesId == series.Id &&
+                ((volume.VolumeGroup.Number == request.Number && volume.Title == normalizedTitle) ||
                  (normalizedIsbn != null && volume.ISBN == normalizedIsbn)), token);
 
         if (duplicate)
@@ -248,8 +248,8 @@ public class VolumeSubmissionService(
         var duplicate = await context.Volumes
             .IgnoreQueryFilters()
             .AnyAsync(volume =>
-                volume.SeriesId == series.Id &&
-                ((volume.Number == submission.Number && volume.Title == submission.Title) ||
+                volume.VolumeGroup!.SeriesId == series.Id &&
+                ((volume.VolumeGroup.Number == submission.Number && volume.Title == submission.Title) ||
                  (normalizedIsbn != null && volume.ISBN == normalizedIsbn)), token);
 
         if (duplicate)
@@ -260,7 +260,6 @@ public class VolumeSubmissionService(
         var volume = new Volume
         {
             Title = submission.Title,
-            Number = submission.Number,
             ISBN = normalizedIsbn,
             AgeRestriction = submission.AgeRestriction,
             PurchaseUrl = NormalizeWebUrl(submission.PurchaseUrl),
@@ -273,7 +272,11 @@ public class VolumeSubmissionService(
             OriginalCoverUrl = submission.OriginalCoverUrl,
             CoverImageUrl = submission.CoverImageUrl,
             CoverImageUrlSmall = submission.CoverImageUrlSmall,
-            Series = series,
+            VolumeGroup = new VolumeGroup
+            {
+                Series = series,
+                Number = submission.Number
+            },
             IsPublishedOnSite = true,
             CreatedBy = reviewedByIdentityUserId
         };

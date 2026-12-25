@@ -30,6 +30,7 @@ public class VovkulakaParserTests : BaseParserTestClass<VovkulakaParser>
     [TestMethod]
     [DataRow("https://vovkulaka.net/vidmak-prokliattia-voroniv/", "Прокляття Воронів")]
     [DataRow("https://vovkulaka.net/ostannia-dusha-tom-1/", "Том 1")]
+    [DataRow("https://vovkulaka.net/vidmak-menshe-zlo/", "Менше зло")]
     public async Task AssertTitle(string url, string expectedTitle)
     {
         var result = await Parser.Parse(url, CancellationToken.None);

@@ -394,4 +394,9 @@ public class MalopusParser : BaseParser
 
         return description;
     }
+
+    public override bool CanParse(string url)
+    {
+        return url.StartsWith(SiteUrl + CatalogUrl, StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -35,7 +35,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("SeriesId");
 
-                    b.ToTable("AuthorSeries");
+                    b.ToTable("AuthorSeries", (string)null);
                 });
 
             modelBuilder.Entity("AuthorVolume", b =>
@@ -50,7 +50,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("VolumesId");
 
-                    b.ToTable("AuthorVolume");
+                    b.ToTable("AuthorVolume", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Author", b =>
@@ -86,7 +86,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("Name");
 
-                    b.ToTable("Authors");
+                    b.ToTable("Authors", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Country", b =>
@@ -130,7 +130,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("Name");
 
-                    b.ToTable("Countries");
+                    b.ToTable("Countries", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Likes", b =>
@@ -174,7 +174,7 @@ namespace MangaShelf.DAL.Migrations
                     b.HasIndex("UserId", "VolumeId")
                         .IsUnique();
 
-                    b.ToTable("Likes");
+                    b.ToTable("Likes", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Ownership", b =>
@@ -275,7 +275,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("ParserUrlProposals");
+                    b.ToTable("ParserUrlProposals", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Publisher", b =>
@@ -321,7 +321,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("CountryId");
 
-                    b.ToTable("Publishers");
+                    b.ToTable("Publishers", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Reading", b =>
@@ -441,7 +441,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("PublisherId");
 
-                    b.ToTable("Series");
+                    b.ToTable("Series", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.User", b =>
@@ -481,7 +481,7 @@ namespace MangaShelf.DAL.Migrations
                     b.HasIndex("IdentityUserId")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Volume", b =>
@@ -527,9 +527,6 @@ namespace MangaShelf.DAL.Migrations
                     b.Property<bool>("IsPublishedOnSite")
                         .HasColumnType("tinyint(1)");
 
-                    b.Property<int?>("Number")
-                        .HasColumnType("int");
-
                     b.Property<string>("OriginalCoverUrl")
                         .HasColumnType("longtext");
 
@@ -546,14 +543,11 @@ namespace MangaShelf.DAL.Migrations
                     b.Property<DateTime>("ReleaseDate")
                         .HasColumnType("datetime(6)");
 
-                    b.Property<Guid>("SeriesId")
-                        .HasColumnType("char(36)");
-
                     b.Property<bool>("SingleIssue")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Title")
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("longtext");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
@@ -564,12 +558,52 @@ namespace MangaShelf.DAL.Migrations
                     b.Property<string>("UpdatedBy")
                         .HasColumnType("longtext");
 
+                    b.Property<Guid>("VolumeGroupId")
+                        .HasColumnType("char(36)");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("SeriesId", "Number", "Title")
-                        .IsUnique();
+                    b.HasIndex("VolumeGroupId");
 
-                    b.ToTable("Volumes");
+                    b.ToTable("Volumes", (string)null);
+                });
+
+            modelBuilder.Entity("MangaShelf.DAL.Models.VolumeGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("SeriesId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeriesId", "Number");
+
+                    b.ToTable("VolumeGroups", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.VolumeHistory", b =>
@@ -616,7 +650,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("VolumeId", "Timestamp");
 
-                    b.ToTable("VolumeHistory");
+                    b.ToTable("VolumeHistory", (string)null);
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.VolumeSubmission", b =>
@@ -745,7 +779,7 @@ namespace MangaShelf.DAL.Migrations
 
                     b.HasIndex("Status");
 
-                    b.ToTable("VolumeSubmissions");
+                    b.ToTable("VolumeSubmissions", (string)null);
                 });
 
             modelBuilder.Entity("AuthorSeries", b =>
@@ -859,8 +893,19 @@ namespace MangaShelf.DAL.Migrations
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Volume", b =>
                 {
+                    b.HasOne("MangaShelf.DAL.Models.VolumeGroup", "VolumeGroup")
+                        .WithMany("Variants")
+                        .HasForeignKey("VolumeGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("VolumeGroup");
+                });
+
+            modelBuilder.Entity("MangaShelf.DAL.Models.VolumeGroup", b =>
+                {
                     b.HasOne("MangaShelf.DAL.Models.Series", "Series")
-                        .WithMany("Volumes")
+                        .WithMany("VolumeGroups")
                         .HasForeignKey("SeriesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -891,7 +936,7 @@ namespace MangaShelf.DAL.Migrations
 
             modelBuilder.Entity("MangaShelf.DAL.Models.Series", b =>
                 {
-                    b.Navigation("Volumes");
+                    b.Navigation("VolumeGroups");
                 });
 
             modelBuilder.Entity("MangaShelf.DAL.Models.User", b =>
@@ -912,6 +957,11 @@ namespace MangaShelf.DAL.Migrations
                     b.Navigation("Owners");
 
                     b.Navigation("Readers");
+                });
+
+            modelBuilder.Entity("MangaShelf.DAL.Models.VolumeGroup", b =>
+                {
+                    b.Navigation("Variants");
                 });
 #pragma warning restore 612, 618
         }

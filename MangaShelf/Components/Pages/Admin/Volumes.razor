@@ -32,7 +32,7 @@
                     <MudImage Width="40" Height="60" Src="@context.Item.CoverImageUrl" Class="rounded-lg"></MudImage>
                 </CellTemplate>
             </TemplateColumn>
-            <PropertyColumn Property="x => x.Series.Title"
+            <PropertyColumn Property="x => x.VolumeGroup!.Series!.Title"
                             Title="@Localizer["Title"]">
                 <CellTemplate>
                     @{
@@ -40,7 +40,7 @@
                     }
                     <MudLink Href="@url" Color="Color.Default">
                         <MudText>@context.Item.GetFullVolumeName()</MudText>
-                        <MudText>@string.Join(',', context.Item.Series.Authors.Select(x => x.Name))</MudText>
+                        <MudText>@string.Join(',', context.Item.VolumeGroup!.Series!.Authors.Select(x => x.Name))</MudText>
                     </MudLink>
                 </CellTemplate>
             </PropertyColumn>
@@ -51,7 +51,7 @@
                 </CellTemplate>
             </PropertyColumn>
             <PropertyColumn Property="x => x.ReleaseDate" Format="dd.MM.yyyy" Filterable="false" Title="@Localizer["ReleaseDate"]" />
-            <PropertyColumn Property="x => x.Series.Publisher.Name" Title="@Localizer["Publisher"]" />
+            <PropertyColumn Property="x => x.VolumeGroup!.Series!.Publisher!.Name" Title="@Localizer["Publisher"]" />
             <PropertyColumn Property="x => x.AvgRating" Filterable="false" Title="@Localizer["Rating"]" />
             <TemplateColumn T="Volume" Title="@Localizer["Published"]" CellStyle="text-align: center;" Filterable="true">
                 <CellTemplate>

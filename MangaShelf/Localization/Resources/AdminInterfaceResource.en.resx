@@ -192,4 +192,23 @@
   <data name="Published" xml:space="preserve">
     <value>Published</value>
   </data>
+  <data name="MoveVariant" xml:space="preserve"><value>Move variant</value></data>
+  <data name="MoveVolumeVariant" xml:space="preserve"><value>Move volume variant</value></data>
+  <data name="SelectExistingGroup" xml:space="preserve"><value>Select existing group</value></data>
+  <data name="CreateNewGroup" xml:space="preserve"><value>Create new group</value></data>
+  <data name="SearchDestinationGroup" xml:space="preserve"><value>Search destination series or volume number</value></data>
+  <data name="SearchDestinationGroupPlaceholder" xml:space="preserve"><value>Type a series title or volume number</value></data>
+  <data name="SelectExistingSeries" xml:space="preserve"><value>Select existing series</value></data>
+  <data name="CreateNewSeries" xml:space="preserve"><value>Create new series</value></data>
+  <data name="NewSeriesTitle" xml:space="preserve"><value>New series title</value></data>
+  <data name="SelectSeries" xml:space="preserve"><value>Select series</value></data>
+  <data name="OptionalVolumeNumber" xml:space="preserve"><value>Volume number (optional)</value></data>
+  <data name="Move" xml:space="preserve"><value>Move</value></data>
+  <data name="GroupVolumeNumber" xml:space="preserve"><value>Vol. {0}</value></data>
+  <data name="UnnumberedVolumeGroup" xml:space="preserve"><value>Unnumbered volume group</value></data>
+  <data name="GroupDetailsSingleVariant" xml:space="preserve"><value>{0} ({1} variant)</value></data>
+  <data name="GroupDetailsMultipleVariants" xml:space="preserve"><value>{0} ({1} variants)</value></data>
+  <data name="MoveVariantUnavailable" xml:space="preserve"><value>Unable to move the volume variant. The volume, series, publisher, or destination group may no longer exist.</value></data>
+  <data name="MoveVariantSuccess" xml:space="preserve"><value>Volume variant moved successfully.</value></data>
+  <data name="MoveVariantError" xml:space="preserve"><value>Error moving the volume variant.</value></data>
 </root>

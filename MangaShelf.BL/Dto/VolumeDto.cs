@@ -7,6 +7,7 @@ namespace MangaShelf.BL.Dto;
 public class VolumeDto
 {
     public Guid Id { get; set; }
+    public Guid VolumeGroupId { get; set; }
     public required string PublicId { get; set; }
 
     public required string FullTitle { get; set; }
@@ -29,5 +30,5 @@ public class VolumeDto
     public bool IsPublishedOnSite { get; set; }
     public VolumeType Type { get; set; }
 
-    public SeriesSimpleDto Series { get; set; }
+    public required SeriesSimpleDto Series { get; set; }
 }

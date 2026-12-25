@@ -26,8 +26,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         context.Volumes.Add(new Volume
         {
             Title = "Volume 1",
-            Number = 1,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 1, SeriesId = Guid.NewGuid() },
             IsPreorder = false,
             ReleaseDate = releaseDate,
             CreatedBy = "tests"
@@ -52,8 +51,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         context.Volumes.Add(new Volume
         {
             Title = "Volume 2",
-            Number = 2,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 2, SeriesId = Guid.NewGuid() },
             IsPreorder = true,
             CreatedBy = "tests",
             ReleaseDate = new DateTimeOffset(2026, 1, 10, 0, 0, 0, TimeSpan.Zero)
@@ -78,8 +76,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         context.Volumes.Add(new Volume
         {
             Title = "Volume 2.1",
-            Number = 21,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 21, SeriesId = Guid.NewGuid() },
             IsPreorder = true,
             ReleaseDate = releaseDate,
             CreatedBy = "tests"
@@ -106,8 +103,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         var volume = new Volume
         {
             Title = "Volume 3",
-            Number = 3,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 3, SeriesId = Guid.NewGuid() },
             IsPreorder = true,
             ReleaseDate = initialReleaseDate,
             CreatedBy = "tests"
@@ -138,8 +134,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         var volume = new Volume
         {
             Title = "Volume 4",
-            Number = 4,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 4, SeriesId = Guid.NewGuid() },
             IsPreorder = false,
             CreatedBy = "tests",
             ReleaseDate = new DateTimeOffset(2026, 1, 10, 0, 0, 0, TimeSpan.Zero)
@@ -172,8 +167,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         var volume = new Volume
         {
             Title = "Volume 5",
-            Number = 5,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 5, SeriesId = Guid.NewGuid() },
             IsPreorder = false,
             ReleaseDate = initialReleaseDate,
             CreatedBy = "tests"
@@ -205,8 +199,7 @@ public class WriteVolumeHistoryInterceptorTests : IDisposable
         var volume = new Volume
         {
             Title = "Volume 6",
-            Number = 6,
-            SeriesId = Guid.NewGuid(),
+            VolumeGroup = new VolumeGroup { Number = 6, SeriesId = Guid.NewGuid() },
             IsPreorder = true,
             ReleaseDate = initialReleaseDate,
             CreatedBy = "tests"
