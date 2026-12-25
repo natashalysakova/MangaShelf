@@ -27,12 +27,16 @@ public class AmazonCollectionParser : CollectionParser
         {
             if (url.StartsWith(SiteUrl) && url.Contains("/dp/"))
             {
-                var html = await _advancedHtmlDownloader.GetUrlHtml(url);
+                var html = await _htmlDownloader.GetUrlHtml(url);
                 var htmlParser = new HtmlParser();
                 var document = await htmlParser.ParseDocumentAsync(html);
 
-                var collectionTitleNode = document.QuerySelector("#collection-title");
-                var collectionSizeNode = document.QuerySelector("#collection-size");
+                var collectionTitleNode = document.QuerySelector("#collection-title") ?? 
+                    document.QuerySelector("#collectionTitle") ??
+                    document.QuerySelector("#title");
+                var collectionSizeNode = document.QuerySelector("#collection-size") ?? 
+                    document.QuerySelector("#collectionSize") ??
+                    document.QuerySelector("#size");
 
                 return collectionTitleNode != null && collectionSizeNode != null;
             }
