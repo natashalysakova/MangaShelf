@@ -157,7 +157,6 @@ public class ParserService : IParseService
             {
                 pageExists = false;
                 _logger.LogInformation($"{parser.GetType().Name}: Page not found {pageUrl} : {httpEx.Message}");
-                await _jobManagerService.RecordError(jobId, httpEx, pageUrl, token);
                 break;
             }
             catch (LastPageReachedException lastPageEx)

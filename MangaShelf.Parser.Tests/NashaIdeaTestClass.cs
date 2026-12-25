@@ -129,6 +129,17 @@ public class NashaIdeaTestClass : BaseParserTestClass<NashaIdeaParser>
     }
 
     [TestMethod]
+    [DataRow("https://nashaidea.com/product/hirayasumi-tom-2/", 14)]
+    [DataRow("https://nashaidea.com/product/knyzhka-zi-zvukamy-tvaryn-u-seli/", 0)]
+    public async Task NashaIdea_AgeRestrictions_ShouldBe(string url, int expectedAgeRestriction)
+    {
+        var result = await Parser.Parse(url);
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(expectedAgeRestriction, result.AgeRestrictions);
+    }
+
+    [TestMethod]
     public async Task NashaIdea_VolumeISBN_ShouldBe()
     {
         var result = await Parser.Parse("https://nashaidea.com/product/m/");
